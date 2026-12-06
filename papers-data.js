@@ -1,5 +1,7 @@
 // Papers & Essays. The menus sort these by `modified` (newest first); entries
 // without a date go last. `modified` is shown above the document, not in the menu.
+// `repo` (optional) is the paper's public code on GitHub; the menus show a
+// GitHub icon linking to it.
 window.papersDocuments = [
   {
     title: "Prosodic Focus in Speech Tokenization: Disentangling Prosody for Spoken Language Understanding (essay, draft 8)",
@@ -20,6 +22,7 @@ window.papersDocuments = [
     shortTitle: "Verb–preposition dependence in English sluicing",
     id: "1XJ74uSLC-F_iZ-gyMMiWRoaXrV18KZ3iRG-Fbo2jhG0",
     type: "gdoc",
+    repo: "https://github.com/flor-g/VP-dependency-in-sluices",
     modified: "2025-12-07",
   },
   {
@@ -28,6 +31,7 @@ window.papersDocuments = [
     id: "thesis-draft2",
     type: "markdown",
     src: "thesis/draft2.md",
+    repo: "https://github.com/flor-g/pc_scalarResolution",
     modified: "2026-11-30",
   },
   {
@@ -36,6 +40,7 @@ window.papersDocuments = [
     id: "ias-distance-metrics",
     type: "markdown",
     src: "papers/ias-distance-metrics.md",
+    repo: "https://github.com/flor-g/PLIN0072_project_IAS",
     modified: "2026-05-27",
   },
   {
@@ -106,31 +111,25 @@ window.casualWritingDocuments = [
   },
 ];
 
-window.projectItems = [
+// Projects. Each one is a Markdown page in projects/, shown in projects.html
+// like a paper; `repo` adds the GitHub icon to its menu entry.
+window.projectDocuments = [
   {
-    title: 'Undergraduate thesis: predictive-coding model of scalar inference',
-    url: 'https://github.com/flor-g/pc_scalarResolution',
-    description: 'Code, data and figures for the thesis (PyTorch notebook main.ipynb). Draft 2 of the thesis is under Papers & Essays.',
+    title: "coursework_sync: all my coursework in one place",
+    shortTitle: "coursework_sync",
+    id: "coursework-sync",
+    type: "markdown",
+    src: "projects/coursework-sync.md",
+    repo: "https://github.com/flor-g/coursework_sync",
+    modified: "2026-11-13",
   },
   {
-    title: 'coursework_sync: Canvas, Ed, course sites and Gmail into Notion',
-    url: 'https://github.com/flor-g/coursework_sync',
-    description: 'Python on GitHub Actions plus an Apps Script: gathers coursework from Canvas, course websites, Ed Discussion and Gmail into one Notion workspace and Google Calendar, with Claude summarizing emails and turning slides into lecture notes.',
-  },
-  {
-    title: 'GPT-2 representations and reading times (with Natasha Luo)',
-    url: 'https://github.com/flor-g/PLIN0072_project_IAS',
-    description: 'Code and data for the incremental alternative sampling study of distance metrics and layer mixing.',
-  },
-  {
-    title: 'Toolkit for an experimental syntax research project',
-    url: 'https://github.com/flor-g/VP-dependency-in-sluices',
-    description: 'Python stimulus compiler and corpus controls for a study of verb–preposition dependence in sluicing.',
-  },
-  {
-    title: 'Circustreams Studio Ltd.',
-    url: 'https://flor-g.github.io/circustreams/',
-    description: 'Website of the kintsugi studio I cofounded and teach at.',
+    title: "Circustreams Studio: mending broken ceramics",
+    shortTitle: "Circustreams Studio",
+    id: "circustreams",
+    type: "markdown",
+    src: "projects/circustreams.md",
+    modified: "2025-11-08",
   },
 ];
 

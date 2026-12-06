@@ -305,6 +305,35 @@ h2 {
   color: var(--tree-ink);
 }
 
+/* A paper with code: the GitHub icon follows the title, on its last line. */
+.slots li.has-repo,
+.folder-list li.has-repo {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto;
+  align-items: end;
+  column-gap: 1ch;
+}
+
+.repo-link {
+  display: inline-flex;
+  align-items: center;
+  height: var(--line);
+  color: var(--foreground);
+  opacity: 0.55;
+}
+
+.repo-link svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.repo-link:hover,
+.repo-link:focus-visible {
+  color: var(--emphasis);
+  opacity: 1;
+}
+
 .leaf-body {
   padding-left: 3ch;
 }
@@ -1018,6 +1047,8 @@ body {
 .reader-content .md-figure img {
   display: block;
   max-width: 100%;
+  max-height: 34rem;
+  width: auto;
   height: auto;
   margin: 0 auto;
   background: #fff;
