@@ -985,6 +985,11 @@ body {
   margin-top: 1rem;
 }
 
+/* Chinese paragraphs (marked by markdown.js) get more room between lines. */
+.reader-content p:lang(zh) {
+  line-height: 2.1;
+}
+
 .reader-content > ol {
   padding-left: 2rem;
 }
@@ -1096,4 +1101,136 @@ body {
 
 .reader-content .md-fn-back {
   text-decoration: none;
+}
+
+/* Thoughts gachapon (gachapon.js) ----------------------------------------
+   A character grid: the machine, a flying capsule and the words in the tray
+   are placed by column and line, so the pile lines up with the art. */
+
+.gacha-head {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr);
+}
+
+.gacha-head .branch::before {
+  content: "\\--";
+}
+
+.gacha-stage {
+  position: relative;
+  overflow: hidden;
+  white-space: pre;
+  line-height: var(--line);
+}
+
+.gacha-machine,
+.gacha-floor,
+.gacha-capsule,
+.gacha-word,
+.gacha-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  font: inherit;
+  line-height: var(--line);
+  white-space: pre;
+}
+
+.gacha-machine {
+  cursor: pointer;
+}
+
+.gacha-machine:hover .gacha-spoke {
+  color: var(--emphasis);
+}
+
+.gacha-cap-0 { color: var(--emphasis); }
+.gacha-cap-1 { color: var(--accent); }
+.gacha-cap-2 { color: var(--foreground); }
+.gacha-cap-3 { color: var(--foreground); opacity: 0.45; }
+
+.gacha-spoke,
+.gacha-capsule {
+  color: var(--emphasis);
+  font-weight: 600;
+}
+
+.gacha-capsule[hidden],
+.gacha-probe {
+  visibility: hidden;
+}
+
+.gacha-floor {
+  color: var(--tree-ink);
+}
+
+.gacha-tray {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gacha-word {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.8s, background-color 0.15s, opacity 0.2s;
+}
+
+.gacha-word.is-new {
+  color: var(--emphasis);
+  transition: none;
+}
+
+.gacha-word:hover {
+  color: var(--emphasis);
+}
+
+/* Light text on the rust highlight in both colour schemes. */
+.gacha-word[aria-pressed="true"] {
+  background: var(--emphasis);
+  color: #e6e4e3;
+}
+
+.gacha-word.is-miss {
+  opacity: 0.45;
+}
+
+.gacha-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2ch;
+}
+
+.gacha-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: var(--line);
+  color: var(--emphasis);
+  cursor: pointer;
+}
+
+.gacha-btn:disabled {
+  color: var(--foreground);
+  opacity: 0.35;
+  cursor: default;
+}
+
+.gacha-count {
+  opacity: 0.6;
+}
+
+.gacha-match {
+  color: var(--emphasis);
+}
+
+.gacha-shared {
+  opacity: 0.6;
+  white-space: pre-wrap;
 }

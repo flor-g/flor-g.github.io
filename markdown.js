@@ -2,7 +2,8 @@
 //
 // Supports: headings (#–######), paragraphs, horizontal rules, bulleted and numbered lists, pipe tables with
 // alignment, footnotes ([^id] and [^id]: text), **bold**, *italic*, `code`,
-// [links](url), bare https:// links, backslash escapes, figures (an image alone
+// [links](url), bare https:// links, backslash escapes, hard line breaks (a
+// line ending in a backslash), figures (an image alone
 // on its line, ![caption](src), with relative src resolved against options.baseUrl),
 // and LaTeX math in \( inline \) or $inline$ and \[ display \] or $$display$$ form
 // (rendered by the renderMath callback). HTML comments are dropped.
@@ -243,7 +244,15 @@
         continue;
       }
 
+      // A line ending in a backslash keeps its line break (poems, lyrics).
       const paragraph = [trimmed];
+      const breakAfter = (raw) => /\\\s*$/.test(raw);
+      const joined = () =>
+        paragraph
+          .map((part, k) =>
+            k < paragraph.length - 1 && breakAfter(part) ? `${part.replace(/\\\s*$/, '')}${hold('<br />')}` : part
+          )
+          .join(' ');
       while (i + 1 < lines.length) {
         const next = lines[i + 1].trim();
         if (
@@ -261,7 +270,10 @@
         paragraph.push(next);
         i += 1;
       }
-      blocks.push(`<p>${inline(paragraph.join(' '))}</p>`);
+      // Mostly-Chinese paragraphs are marked lang="zh" so they can be styled apart.
+      const han = (paragraph.join('').match(/\p{Script=Han}/gu) || []).length;
+      const latin = (paragraph.join('').match(/[A-Za-z]/g) || []).length;
+      blocks.push(`<p${han > latin ? ' lang="zh"' : ''}>${inline(joined())}</p>`);
     }
 
     // Footnotes are numbered in order of first reference; unreferenced ones follow.

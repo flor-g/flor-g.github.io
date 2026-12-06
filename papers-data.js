@@ -73,6 +73,8 @@ window.papersDocuments = [
   },
 ];
 
+// The four entries that used to be Google Docs keep their Doc ids, so old
+// writings.html?doc=… links still open them.
 window.casualWritingDocuments = [
   {
     title: "The Need for a Scale",
@@ -98,22 +100,26 @@ window.casualWritingDocuments = [
   {
     title: "Trees 树",
     id: "1QWREv_lyamYs3qNbkwL1WUkbdsF7mztK8QatJNmw-HI",
-    type: "gdoc",
+    type: "markdown",
+    src: "materials/thoughts/trees.md",
   },
   {
     title: "A Mezzo-soprano's Notes",
     id: "1Wz3vyFizfSffXYu4nwGygKt4vMJpiGqKcxmt1JTbh-U",
-    type: "gdoc",
+    type: "markdown",
+    src: "materials/thoughts/mezzo-soprano.md",
   },
   {
     title: "Maniacs You See Them",
     id: "1SEnEkJY8khJ9Eqna2n9wWXnHSbedEhEuK8Y1ev5thUQ",
-    type: "gdoc",
+    type: "markdown",
+    src: "materials/thoughts/maniacs.md",
   },
   {
     title: "Four Poems in Classical Chinese 诗四首",
     id: "1Qgj9MisBwSL-reeSeubt3BSNhFonu-sloDsuPzfCrNU",
-    type: "gdoc",
+    type: "markdown",
+    src: "materials/thoughts/four-poems.md",
   },
 ];
 
