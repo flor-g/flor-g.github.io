@@ -1008,6 +1008,24 @@ body {
   overflow-x: auto;
 }
 
+.reader-content .md-figure {
+  margin: 1.75rem 0;
+  text-align: center;
+}
+
+.reader-content .md-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  background: #fff;
+}
+
+.reader-content .md-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
 .reader-content table {
   border-collapse: collapse;
   font-size: 0.9rem;

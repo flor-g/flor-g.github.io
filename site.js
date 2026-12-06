@@ -687,7 +687,9 @@
       return window.katex.renderToString(tex, { displayMode, throwOnError: false });
     };
 
-    const { html, headings } = window.renderMarkdown(markdown, { renderMath });
+    // Relative image paths in the document are relative to the document itself.
+    const baseUrl = src.includes('/') ? src.slice(0, src.lastIndexOf('/') + 1) : '';
+    const { html, headings } = window.renderMarkdown(markdown, { renderMath, baseUrl });
     content.innerHTML = html;
 
     const title = content.querySelector('h1');

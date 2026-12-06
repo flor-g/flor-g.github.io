@@ -1,10 +1,12 @@
-// A small Markdown renderer for the site's long-form documents (e.g. thesis/draft1.md).
+// A small Markdown renderer for the site's long-form documents (e.g. thesis/draft2.md).
 //
 // Supports: headings (#–######), paragraphs, horizontal rules, bulleted and numbered lists, pipe tables with
 // alignment, footnotes ([^id] and [^id]: text), **bold**, *italic*, `code`,
-// [links](url), bare https:// links, backslash escapes, and LaTeX math in
-// \( inline \) and \[ display \] form (rendered by the renderMath callback).
-// Block quotes, code fences and raw HTML are not supported; raw HTML is escaped.
+// [links](url), bare https:// links, backslash escapes, figures (an image alone
+// on its line, ![caption](src), with relative src resolved against options.baseUrl),
+// and LaTeX math in \( inline \) or $inline$ and \[ display \] or $$display$$ form
+// (rendered by the renderMath callback). HTML comments are dropped.
+// Block quotes, code fences and other raw HTML are not supported; raw HTML is escaped.
 (function (global) {
   const escapeHtml = (value) =>
     String(value)
@@ -29,15 +31,27 @@
     const hold = (html) => `\u0000${held.push(html) - 1}\u0000`;
     const displayIds = new Set();
 
+    const baseUrl = typeof options.baseUrl === 'string' ? options.baseUrl : '';
+    const resolveUrl = (url) => (/^([a-z][\w+.-]*:|\/|#)/i.test(url) ? url : `${baseUrl}${url}`);
+
     let text = String(source).replace(/\r\n?/g, '\n');
 
-    text = text.replace(/\\\[([\s\S]+?)\\\]/g, (_, tex) => {
+    text = text.replace(/<!--[\s\S]*?-->/g, '');
+
+    const displayMath = (_, tex) => {
       const token = hold(`<div class="md-math-display">${renderMath(tex.trim(), true)}</div>`);
       displayIds.add(token);
       return `\n\n${token}\n\n`;
-    });
-    text = text.replace(/\\\(([\s\S]+?)\\\)/g, (_, tex) => hold(renderMath(tex.trim(), false)));
-    text = text.replace(/\\([\\`*_{}[\]()#+\-.!|<>])/g, (_, char) => hold(escapeHtml(char)));
+    };
+    const inlineMath = (_, tex) => hold(renderMath(tex.trim(), false));
+    text = text.replace(/\\\[([\s\S]+?)\\\]/g, displayMath);
+    text = text.replace(/(?<!\\)\$\$([\s\S]+?)\$\$/g, displayMath);
+    text = text.replace(/\\\(([\s\S]+?)\\\)/g, inlineMath);
+    // Pandoc's rule for $inline$: the opening $ is followed by a non-space, the
+    // closing $ follows a non-space and is not followed by a digit, and the math
+    // does not span a blank line. So "$5 and $10" stays text.
+    text = text.replace(/(?<![\\$])\$(?=\S)((?:\\.|[^$\\\n]|\n(?![ \t]*\n))+?)(?<=\S)\$(?!\d)/g, inlineMath);
+    text = text.replace(/\\([\\`*_{}[\]()#+\-.!|<>$])/g, (_, char) => hold(escapeHtml(char)));
 
     const footnoteDefs = new Map();
     const footnoteOrder = [];
@@ -160,6 +174,18 @@
         continue;
       }
 
+      const figure = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(trimmed);
+      if (figure && isSafeUrl(figure[2])) {
+        const caption = inline(figure[1]);
+        const alt = escapeHtml(figure[1].replace(PLACEHOLDER, ''));
+        blocks.push(
+          `<figure class="md-figure"><img src="${escapeHtml(resolveUrl(figure[2]))}" alt="${alt}" loading="lazy" />` +
+            (figure[1] ? `<figcaption>${caption}</figcaption>` : '') +
+            '</figure>'
+        );
+        continue;
+      }
+
       const footnote = /^\[\^([^\]\s]+)\]:\s*(.*)$/.exec(trimmed);
       if (footnote) {
         footnoteDefs.set(footnote[1], footnote[2]);
@@ -226,6 +252,7 @@
           /^#{1,6}\s/.test(next) ||
           /^(-{3,}|\*{3,}|_{3,})$/.test(next) ||
           /^\[\^[^\]\s]+\]:/.test(next) ||
+          /^!\[[^\]]*\]\([^)\s]+\)$/.test(next) ||
           next.startsWith('|') ||
           LIST_ITEM.test(lines[i + 1])
         ) {

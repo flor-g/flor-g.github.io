@@ -23,12 +23,12 @@ window.papersDocuments = [
     modified: "2025-12-07",
   },
   {
-    title: "Undergrad Thesis (Draft 1): Scalar Resolution under Local Computation: A Free-Energy Predictive-Coding Model of Implicature and Gradable Adjectives",
-    shortTitle: "Undergrad thesis: Scalar resolution (Draft 1)",
-    id: "thesis-draft1",
+    title: "Undergrad Thesis (Draft 2): Scalar Resolution under Local Computation: A Free-Energy Predictive-Coding Model of Implicature and Gradable Adjectives",
+    shortTitle: "Undergrad thesis: Scalar resolution (Draft 2)",
+    id: "thesis-draft2",
     type: "markdown",
-    src: "thesis/draft1.md",
-    modified: "2026-10-01",
+    src: "thesis/draft2.md",
+    modified: "2026-11-30",
   },
   {
     title: "Geometric or Rank-Based? Evaluating Alternative Distance Metrics and Layer Mixing Methods in Incremental Alternative Sampling for Psycholinguistic Data (with Natasha Luo)",
@@ -109,8 +109,8 @@ window.casualWritingDocuments = [
 window.projectItems = [
   {
     title: 'Undergraduate thesis: predictive-coding model of scalar inference',
-    url: 'papers.html?doc=thesis-draft1',
-    description: 'Draft 1 of the thesis, with a link to its PyTorch notebook (main.ipynb).',
+    url: 'https://github.com/flor-g/pc_scalarResolution',
+    description: 'Code, data and figures for the thesis (PyTorch notebook main.ipynb). Draft 2 of the thesis is under Papers & Essays.',
   },
   {
     title: 'coursework_sync: Canvas, Ed, course sites and Gmail into Notion',
