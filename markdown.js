@@ -1,4 +1,4 @@
-// A small Markdown renderer for the site's long-form documents (e.g. thesis/draft2.md).
+// A small Markdown renderer for the site's long-form documents (e.g. materials/thesis/draft2.md).
 //
 // Supports: headings (#–######), paragraphs, horizontal rules, bulleted and numbered lists, pipe tables with
 // alignment, footnotes ([^id] and [^id]: text), **bold**, *italic*, `code`,

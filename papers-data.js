@@ -1,21 +1,35 @@
 // Papers & Essays. The menus sort these by `modified` (newest first); entries
 // without a date go last. `modified` is shown above the document, not in the menu.
 // `repo` (optional) is the paper's public code on GitHub; the menus show a
-// GitHub icon linking to it.
+// GitHub icon linking to it. `parts` (optional) puts several documents under one
+// entry, shown one under another in the viewer and listed in its Contents.
 window.papersDocuments = [
   {
     title: "Prosodic Focus in Speech Tokenization: Disentangling Prosody for Spoken Language Understanding (essay, draft 8)",
     shortTitle: "Prosodic focus in speech tokenization",
     id: "expressive-prosody",
     type: "markdown",
-    src: "papers/expressive-prosody.md",
+    src: "materials/papers/expressive-prosody.md",
     modified: "2026-11-09",
   },
   {
-    title: "Ergativity in Mandarin (dis)appearance clauses",
+    title: "Ergativity in Mandarin (dis)appearance clauses (CULC20 slides and paper)",
+    shortTitle: "Ergativity in Mandarin (dis)appearance clauses",
     id: "1L1nAFS9wxpufbfw37Zks83JbdM_XBaGk6XVxG4SYO50",
-    type: "gdoc",
-    modified: "2026-03-06",
+    modified: "2026-04-26",
+    parts: [
+      {
+        label: "Slides: High-Absolutive Syntax in Mandarin Existential Sentences (CULC20, Cornell University, April 2026)",
+        id: "culc20-slides",
+        type: "pdf",
+        src: "materials/papers/CULC20.pdf",
+      },
+      {
+        label: "Paper: Ergativity in Mandarin (dis)appearance clauses",
+        id: "1L1nAFS9wxpufbfw37Zks83JbdM_XBaGk6XVxG4SYO50",
+        type: "gdoc",
+      },
+    ],
   },
   {
     title: "Does verb-preposition dependence modulate sluicing acceptability in English, and its implications?",
@@ -30,7 +44,7 @@ window.papersDocuments = [
     shortTitle: "Undergrad thesis: Scalar resolution (Draft 2)",
     id: "thesis-draft2",
     type: "markdown",
-    src: "thesis/draft2.md",
+    src: "materials/thesis/draft2.md",
     repo: "https://github.com/flor-g/pc_scalarResolution",
     modified: "2026-11-30",
   },
@@ -39,17 +53,9 @@ window.papersDocuments = [
     shortTitle: "Geometric or Rank-Based? Distance metrics in IAS",
     id: "ias-distance-metrics",
     type: "markdown",
-    src: "papers/ias-distance-metrics.md",
+    src: "materials/papers/ias-distance-metrics.md",
     repo: "https://github.com/flor-g/PLIN0072_project_IAS",
     modified: "2026-05-27",
-  },
-  {
-    title: "Slides: High-Absolutive Syntax in Mandarin Existential Sentences (CULC20, Cornell University, April 2026)",
-    shortTitle: "CULC20 slides: High-absolutive syntax in Mandarin",
-    id: "culc20-slides",
-    type: "pdf",
-    src: "CULC20.pdf",
-    modified: "2026-04-26",
   },
   {
     title: "Review: The definite DP island in wh-questions and relative clauses",
@@ -72,21 +78,21 @@ window.casualWritingDocuments = [
     title: "The Need for a Scale",
     id: "language-reality",
     type: "markdown",
-    src: "thoughts/language-reality.md",
+    src: "materials/thoughts/language-reality.md",
     modified: "2026-11-15",
   },
   {
     title: "On the Nature of Disability",
     id: "autonomy",
     type: "markdown",
-    src: "thoughts/autonomy.md",
+    src: "materials/thoughts/autonomy.md",
     modified: "2026-11-14",
   },
   {
     title: "To Give the Illusion of Free Will",
     id: "free-will",
     type: "markdown",
-    src: "thoughts/free-will.md",
+    src: "materials/thoughts/free-will.md",
     modified: "2026-11-14",
   },
   {
@@ -111,7 +117,7 @@ window.casualWritingDocuments = [
   },
 ];
 
-// Projects. Each one is a Markdown page in projects/, shown in projects.html
+// Projects. Each one is a Markdown page in materials/projects/, shown in projects.html
 // like a paper; `repo` adds the GitHub icon to its menu entry.
 window.projectDocuments = [
   {
@@ -119,7 +125,7 @@ window.projectDocuments = [
     shortTitle: "coursework_sync",
     id: "coursework-sync",
     type: "markdown",
-    src: "projects/coursework-sync.md",
+    src: "materials/projects/coursework-sync.md",
     repo: "https://github.com/flor-g/coursework_sync",
     modified: "2026-11-13",
   },
@@ -128,7 +134,7 @@ window.projectDocuments = [
     shortTitle: "Circustreams Studio",
     id: "circustreams",
     type: "markdown",
-    src: "projects/circustreams.md",
+    src: "materials/projects/circustreams.md",
     modified: "2025-11-08",
   },
 ];

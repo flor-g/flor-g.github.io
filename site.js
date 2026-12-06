@@ -7,7 +7,7 @@
     return !String(id).startsWith('REPLACE_WITH');
   };
 
-  // Only Markdown files hosted on this site, e.g. "thesis/draft1.md".
+  // Only Markdown files hosted on this site, e.g. "materials/thesis/draft2.md".
   const isLocalMarkdownPath = (path) =>
     typeof path === 'string' && /^[\w-]+(\/[\w.-]+)*\.md$/.test(path) && !path.includes('..');
 
@@ -282,6 +282,7 @@
 
     const list = document.getElementById(listId);
     let viewer = document.getElementById(viewerId);
+    const viewerTitle = viewer?.title || '';
     const modifiedLabel = document.getElementById('document-modified');
     const folder = list?.closest('.folder');
     const folderToggle = folder?.querySelector('.folder-toggle');
@@ -294,8 +295,18 @@
     }
 
     const documentLookup = new Map(filteredDocuments.map((doc) => [doc.id, doc]));
+    // A part's own id (e.g. from an old link) opens the entry it belongs to.
+    filteredDocuments.forEach((doc) => {
+      (Array.isArray(doc.parts) ? doc.parts : []).forEach((part) => {
+        if (part?.id && !documentLookup.has(part.id)) {
+          documentLookup.set(part.id, doc);
+        }
+      });
+    });
     let buttons = [];
     let activeDoc = null;
+    // Viewer boxes added for a document's later parts; removed on the next switch.
+    let partNodes = [];
 
     // On narrow screens the folder list folds away under "../Name >".
     const setFolderOpen = (open) => {
@@ -331,7 +342,7 @@
       viewer.contentWindow?.postMessage({ type: 'reader-scroll', id }, window.location.origin);
     };
 
-    const buildContentsEntry = (heading) => {
+    const buildContentsEntry = (heading, onSelect = () => scrollViewerTo(heading.id)) => {
       const item = document.createElement('li');
       const row = document.createElement('div');
       row.className = 'toc-row';
@@ -346,7 +357,7 @@
       label.className = 'toc-label';
       label.textContent = heading.text;
       link.append(branch, label);
-      link.addEventListener('click', () => scrollViewerTo(heading.id));
+      link.addEventListener('click', onSelect);
 
       row.appendChild(link);
       item.appendChild(row);
@@ -413,6 +424,45 @@
       contents.hidden = false;
     };
 
+    // For a document in parts, Contents lists the parts, open, and each entry
+    // scrolls the page to that part's box.
+    const renderParts = (parts) => {
+      clearContents();
+      if (!contents || !contentsList || parts.length < 2) {
+        return;
+      }
+      const items = parts.map(({ label, box }) =>
+        buildContentsEntry({ text: label }, () => box.scrollIntoView({ behavior: 'smooth', block: 'start' })).item
+      );
+      contentsList.replaceChildren(...items);
+      contents.hidden = false;
+      if (contentsToggle) {
+        setExpanded(contentsToggle, contentsList, true);
+      }
+    };
+
+    const buildViewerBox = (src, title) => {
+      const rule = () => {
+        const line = document.createElement('div');
+        line.className = 'ascii-rule';
+        line.setAttribute('aria-hidden', 'true');
+        line.appendChild(document.createElement('i'));
+        return line;
+      };
+      const frame = document.createElement('iframe');
+      frame.className = 'document-viewer';
+      frame.title = title;
+      frame.allow = 'fullscreen';
+      frame.src = src;
+      const body = document.createElement('div');
+      body.className = 'ascii-box-body';
+      body.appendChild(frame);
+      const box = document.createElement('div');
+      box.className = 'ascii-box viewer-box';
+      box.append(rule(), body, rule());
+      return box;
+    };
+
     contentsToggle?.addEventListener('click', () => {
       setExpanded(contentsToggle, contentsList, contentsToggle.getAttribute('aria-expanded') !== 'true');
     });
@@ -449,8 +499,17 @@
     const setActiveDocument = (docId, { allowUrlUpdate = true } = {}) => {
       clearContents();
 
+      partNodes.forEach((node) => node.remove());
+      partNodes = [];
+
       const doc = documentLookup.get(docId);
-      const embedSrc = doc ? getDocumentEmbedSrc(doc) : null;
+      docId = doc ? doc.id : docId;
+      // A document in `parts` (e.g. conference slides, then the paper) shows
+      // each part in its own box, one under another, in the order listed.
+      const parts = (Array.isArray(doc?.parts) ? doc.parts : doc ? [doc] : [])
+        .map((part) => ({ part, label: part.label, src: getDocumentEmbedSrc(part) }))
+        .filter(({ src }) => src);
+      const embedSrc = parts.length ? parts[0].src : null;
 
       buttons.forEach((btn) => {
         const isMatch = btn.dataset.docId === docId && !!embedSrc;
@@ -464,8 +523,25 @@
       // src change would also add an entry to the browser's back history.
       const frame = viewer.cloneNode(false);
       frame.src = embedSrc || 'about:blank';
+      frame.title = parts.length > 1 ? parts[0].label : viewerTitle;
       viewer.replaceWith(frame);
       viewer = frame;
+
+      if (parts.length > 1) {
+        parts[0].box = viewer.closest('.viewer-box') || viewer;
+        let anchor = parts[0].box;
+        parts.slice(1).forEach((entry) => {
+          const bar = document.createElement('p');
+          bar.className = 'doc-ink';
+          bar.setAttribute('aria-hidden', 'true');
+          bar.textContent = '|';
+          entry.box = buildViewerBox(entry.src, entry.label);
+          anchor.after(bar, entry.box);
+          anchor = entry.box;
+          partNodes.push(bar, entry.box);
+        });
+        renderParts(parts);
+      }
 
       if (allowUrlUpdate) {
         updateUrl(embedSrc ? docId : null, !!embedSrc);
