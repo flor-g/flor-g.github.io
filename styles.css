@@ -10,9 +10,11 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #111;
-    --foreground: #f6f6f6;
-    --accent: #f6f6f6;
+    /* Dark mode is light mode inverted: its background is the light text
+       colour and its text is the light background colour. */
+    --background: #330e01;
+    --foreground: #e6e4e3;
+    --accent: #e6e4e3;
     --muted: #333;
     --tree-ink: var(--muted);
   }
