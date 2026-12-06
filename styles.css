@@ -1109,11 +1109,43 @@ body {
 
 .gacha-head {
   display: grid;
-  grid-template-columns: 3ch minmax(0, 1fr);
+  grid-template-columns: 3ch auto auto;
+  justify-content: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: var(--line);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gacha-head .caret {
+  margin-left: 1ch;
 }
 
 .gacha-head .branch::before {
   content: "\\--";
+}
+
+.gacha-head:hover .branch::before,
+.gacha-head:focus-visible .branch::before {
+  content: "\\->";
+  color: var(--emphasis);
+}
+
+.gacha-head:hover .leaf-label,
+.gacha-head:focus-visible .leaf-label {
+  color: var(--emphasis);
+}
+
+.gacha-head[aria-expanded="true"] .caret::before {
+  content: "v";
+}
+
+.gacha .leaf-body[hidden] {
+  display: none;
 }
 
 .gacha-stage {

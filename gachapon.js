@@ -147,10 +147,16 @@
   const buildDom = () => {
     const item = el('li', 'gacha');
 
-    const head = el('div', 'gacha-head');
+    // The machine folds away under its own row, closed at first.
+    const head = el('button', 'gacha-head');
+    head.type = 'button';
+    head.setAttribute('aria-expanded', 'false');
+    head.setAttribute('aria-controls', 'gacha-body');
     const branch = el('span', 'branch');
     branch.setAttribute('aria-hidden', 'true');
-    head.append(branch, el('span', 'leaf-label', 'gachapon.exe'));
+    const caret = el('span', 'caret');
+    caret.setAttribute('aria-hidden', 'true');
+    head.append(branch, el('span', 'leaf-label', 'gachapon.exe'), caret);
 
     const box = el('div', 'ascii-box');
     const rule = () => {
@@ -193,8 +199,16 @@
     body.append(stage, controls, result);
     box.append(rule(), body, rule());
     const leafBody = el('div', 'leaf-body');
+    leafBody.id = 'gacha-body';
+    leafBody.hidden = true;
     leafBody.appendChild(box);
     item.append(head, leafBody);
+
+    head.addEventListener('click', () => {
+      const open = head.getAttribute('aria-expanded') !== 'true';
+      head.setAttribute('aria-expanded', String(open));
+      leafBody.hidden = !open;
+    });
 
     return { item, stage, machine, floor, tray, capsule, probe, turnButton, matchButton, clearButton, count, result };
   };
