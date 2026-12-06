@@ -154,7 +154,8 @@
         if (doc.url && /^https?:/i.test(doc.url)) {
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
-          label.append(' ', createExternalMark());
+          // A non-breaking space keeps the arrow on the line with the last word.
+          label.append(' ', createExternalMark());
         }
 
         link.append(branch, label);
