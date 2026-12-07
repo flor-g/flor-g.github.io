@@ -130,7 +130,43 @@
     return mark;
   };
 
+  // Résumé (home page): an entry with more than two bullets shows its first
+  // two. Hovering shows the rest; a click on the entry (not on a link) or on
+  // its [+n more] button keeps them open until clicked again.
+  const initResume = () => {
+    document.querySelectorAll('.cv-entry').forEach((entry) => {
+      const list = entry.querySelector(':scope > ul');
+      const items = list ? [...list.children] : [];
+      if (items.length <= 2) {
+        return;
+      }
+      const hidden = items.slice(2);
+      hidden.forEach((item) => item.classList.add('cv-more'));
+      entry.classList.add('is-collapsible');
+
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'cv-toggle';
+      list.after(toggle);
+
+      const setOpen = (open) => {
+        entry.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? '[less]' : `[+${hidden.length} more]`;
+      };
+      setOpen(false);
+
+      entry.addEventListener('click', (event) => {
+        if (event.target.closest('a')) {
+          return;
+        }
+        setOpen(!entry.classList.contains('is-open'));
+      });
+    });
+  };
+
   const initHomePage = () => {
+    initResume();
     const normalizeDocuments = (value) =>
       Array.isArray(value) ? sortByModified(value.filter((doc) => doc && doc.title)) : [];
 

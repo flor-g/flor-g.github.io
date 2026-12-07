@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flora Gu</title>
-  <link rel="stylesheet" href="styles.css?v=20261212" />
+  <link rel="stylesheet" href="styles.css?v=20261215" />
 </head>
 <body class="home-page">
 
@@ -68,12 +68,109 @@
               <div class="ascii-box">
                 <div class="ascii-rule" aria-hidden="true"><i></i></div>
                 <div class="ascii-box-body">
-                  <iframe
-                    class="resume-embed"
-                    src="resume.pdf#view=FitH&navpanes=0"
-                    title="Résumé (PDF)"
-                    loading="lazy"
-                  ></iframe>
+                  <article class="cv" aria-label="Résumé">
+                    <header class="cv-header">
+                      <p class="cv-name">Sicong (Flora) Gu</p>
+                      <p class="cv-contact"><a href="mailto:sg4757@columbia.edu">sg4757@columbia.edu</a> | <a href="https://github.com/flor-g" target="_blank" rel="noopener">github.com/flor-g</a></p>
+                      <p class="cv-summary">Columbia computer science student and linguist with experience in prompt design, multi-agent LLM workflows, and transformer models.</p>
+                    </header>
+
+                    <section class="cv-section">
+                      <h3>Education</h3>
+                      <div class="cv-entry">
+                        <p class="cv-row"><span class="cv-what"><span class="cv-title">Columbia University</span>, Fu Foundation School of Engineering and Applied Science</span> <span class="cv-where">New York City, NY, USA</span></p>
+                        <p class="cv-row cv-role"><span class="cv-what">MS in Computer Science, expected completion June 2028</span> <span class="cv-when">May 2026 - Present</span></p>
+                      </div>
+                      <div class="cv-entry">
+                        <p class="cv-row"><span class="cv-what"><span class="cv-title">University College London</span>, Faculty of Brain Sciences, Dept. of Linguistics</span> <span class="cv-where">London, UK</span></p>
+                        <p class="cv-row cv-role"><span class="cv-what">BA Linguistics (Hons)</span> <span class="cv-when">September 2023 - 2026</span></p>
+                        <ul>
+                          <li>Thesis: “<a href="papers.html?doc=thesis-draft2">Scalar Resolution under Local Computation: A Free-Energy Predictive-Coding Model of Implicature and Gradable Adjectives</a>.” Supervisor: Prof. Yasutada Sudo. Submitted September 2026; awaiting grade.</li>
+                          <li>Relevant coursework: Computational and Neural Linguistics; Formal Semantics; Generative Syntax; Discrete Mathematics.</li>
+                        </ul>
+                      </div>
+                    </section>
+
+                    <section class="cv-section">
+                      <h3>Research and technical experience</h3>
+                      <div class="cv-entry">
+                        <p class="cv-row"><span class="cv-what"><a class="cv-title" href="papers.html?doc=thesis-draft2">Modelling Scalar Inference through Predictive Coding</a></span> <span class="cv-where">Dept. of Linguistics, UCL, London, UK</span></p>
+                        <p class="cv-row cv-role"><span class="cv-what">Undergraduate Thesis Researcher | Supervisor: Prof. Yasutada Sudo</span> <span class="cv-when">2025-2026</span></p>
+                        <ul>
+                          <li>Built a custom PyTorch simulation with numerical quadrature, gradient-based inference, and closed-form stationary solutions.</li>
+                          <li>Established convergence and stability properties, and validated the implementation with 15 specification checks, including fixed-point identities, finite-difference gradients, Hessian analysis, grid refinement, and independent numerical verification.</li>
+                          <li>Evaluated the model against published gradable-adjective judgment data from Xiang et al. (2022), obtaining R² = 0.993 for the maximum-adjective class while identifying and analyzing systematic misfit in the minimum-adjective class.</li>
+                          <li>Demonstrated that the implemented architecture can produce scalar-implicature and endpoint-oriented interpretation patterns without explicit within-trial competition among alternative utterances, subject to stated model assumptions and boundary conditions.</li>
+                        </ul>
+                      </div>
+                      <div class="cv-entry">
+                        <p class="cv-row"><span class="cv-what"><a class="cv-title" href="papers.html?doc=ias-distance-metrics">Transformer Representations and Psycholinguistic Prediction</a></span> <span class="cv-where">Dept. of Linguistics, UCL, London, UK</span></p>
+                        <p class="cv-row cv-role"><span class="cv-what">Computational linguistics research project | Coauthor: Natasha Luo | Supervisor: Prof. Mario Giulianelli</span> <span class="cv-when">2026</span></p>
+                        <ul>
+                          <li>Tested five distance metrics across 13 GPT-2 Small layers to predict reading times and N400/P600 via incremental alternative sampling.</li>
+                          <li>Wrote zsh/Bash scripts to automate local GPT-2 inference and representation extraction with PyTorch’s Apple Metal (MPS) backend; compared models through regression analyses in R, using change in adjusted R² beyond control variables.</li>
+                          <li>Found that Spearman rank distance most consistently improved reading-time prediction; output-level mixing improved mean model fit over embedding-level mixing, although the strongest single-layer model remained best overall.</li>
+                          <li>Presented at ULAB XVI, York, April 2026; forthcoming in the ULAB 2026 proceedings. Code: <a href="https://github.com/flor-g/PLIN0072_project_IAS" target="_blank" rel="noopener">github.com/flor-g/PLIN0072_project_IAS</a></li>
+                        </ul>
+                      </div>
+                      <div class="cv-entry">
+                        <p class="cv-row"><span class="cv-what"><span class="cv-title">Guangdong Laboratory of Artificial Intelligence and Digital Economy</span></span> <span class="cv-where">Shenzhen, China</span></p>
+                        <p class="cv-row cv-role"><span class="cv-what">SWE Intern</span> <span class="cv-when">July 2025 - September 2025</span></p>
+                        <ul>
+                          <li>Redesigned a real-time clinical documentation assistant from a single-agent system into a multi-agent LLM workflow, with agents for transcript disambiguation, case drafting, and clinical review, and designed and optimized each agent’s prompts and responsibilities.</li>
+                          <li>Refined prompts and edit-alignment constraints to reduce unsupported or reintroduced content across repeated updates.</li>
+                          <li>Implemented regex-based tracking of clinician edits across turns and a conditional final-step agent that preserves detected edits.</li>
+                          <li>Built a FastAPI microservice with Pydantic schemas, JSON and server-sent event streaming, and a Qwen-14B inference endpoint.</li>
+                          <li>Contributed the workflow to a clinical documentation system deployed at HKU-Shenzhen Hospital, with deployment led by others.</li>
+                        </ul>
+                      </div>
+                      <div class="cv-entry">
+                        <p class="cv-row"><span class="cv-what"><span class="cv-title">Department of Linguistics, University College London</span></span> <span class="cv-where">London, UK</span></p>
+                        <p class="cv-row cv-role"><span class="cv-what">Research Apprentice | PI: Prof. Klaus Abels</span> <span class="cv-when">September 2024 - January 2025</span></p>
+                        <ul>
+                          <li>Built an object-oriented Python stimulus compiler automating syntactic variants and wh-phrases for a <a href="papers.html?doc=1XJ74uSLC-F_iZ-gyMMiWRoaXrV18KZ3iRG-Fbo2jhG0">4 x 2 x 2 sluicing design</a>.</li>
+                          <li>Curated stimuli, ran British National Corpus controls, and specified a mixed-effects analysis plan; ended before participant recruitment.</li>
+                        </ul>
+                      </div>
+                    </section>
+
+                    <section class="cv-section">
+                      <h3>Selected conference presentations</h3>
+                      <ul>
+                        <li>Gu, S. “Another Way to Wonky Worlds: Prior Precision Learning in Scalar Inference via the Free-Energy Principle.” SLUgS, University of California, Berkeley, April 2026.</li>
+                        <li>Gu, S. “<a href="papers.html?doc=culc20-slides">High-Absolutive Syntax in Mandarin Existential Sentences</a>.” CULC20, Cornell University, April 2026.</li>
+                      </ul>
+                    </section>
+
+                    <section class="cv-section">
+                      <h3>Teaching and mentoring</h3>
+                      <div class="cv-entry">
+                        <p class="cv-row"><span class="cv-what"><a class="cv-title" href="projects.html?doc=circustreams">Circustreams Studio Ltd.</a></span> <span class="cv-where">London, UK</span></p>
+                        <p class="cv-row cv-role"><span class="cv-what">Cofounder and Course Instructor</span> <span class="cv-when">September 2024 - Present</span></p>
+                        <ul>
+                          <li>Designed, marketed, and taught two five-session introductory kintsugi courses that generated GBP 2,500 in pre-tax revenue.</li>
+                        </ul>
+                      </div>
+                      <div class="cv-entry">
+                        <p class="cv-row"><span class="cv-what"><span class="cv-title">Resources for Autism</span></span> <span class="cv-where">London, UK</span></p>
+                        <p class="cv-row cv-role"><span class="cv-what">Volunteer Mentor</span> <span class="cv-when">September 2024 - March 2025</span></p>
+                        <ul>
+                          <li>Provided weekly one-on-one mentorship to a neurodivergent adult facing long-term unemployment.</li>
+                        </ul>
+                      </div>
+                    </section>
+
+                    <section class="cv-section">
+                      <h3>Technical skills</h3>
+                      <dl class="cv-skills">
+                        <div><dt>Prompting and LLM tools:</dt> <dd>Prompt engineering, multi-agent orchestration, JSON prompt templates, Hugging Face Transformers</dd></div>
+                        <div><dt>Programming:</dt> <dd>Python, R, Java, JavaScript, Bash/zsh, HTML/CSS; C and Unix systems programming (in progress)</dd></div>
+                        <div><dt>ML and evaluation:</dt> <dd>PyTorch, NumPy, Pandas, SciPy, Matplotlib, NLTK; mixed-effects regression, sensitivity analysis, experimental design</dd></div>
+                        <div><dt>Software and APIs:</dt> <dd>FastAPI, Pydantic, OpenAI-compatible APIs, server-sent event streaming, requests/httpx, Git, LaTeX, Gorilla</dd></div>
+                        <div><dt>Languages:</dt> <dd>English, Mandarin, Latin, Classical Greek, Classical Chinese</dd></div>
+                      </dl>
+                    </section>
+                  </article>
                 </div>
                 <div class="ascii-rule" aria-hidden="true"><i></i></div>
               </div>
@@ -145,7 +242,7 @@ fff              *#%@##=.LL%L-/             *</pre>
   </footer>
 
   <script src="papers-data.js?v=20261209"></script>
-  <script src="site.js?v=20261208"></script>
+  <script src="site.js?v=20261213"></script>
   <script src="gachapon.js?v=20261212"></script>
 </body>
 </html>

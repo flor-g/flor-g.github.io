@@ -390,13 +390,162 @@ h2 {
   right: 0;
 }
 
-/* Résumé: a PDF in a box, its height rounded to whole lines. */
-.resume-embed {
-  display: block;
-  width: 100%;
+/* Résumé: the text of resume.pdf, scrolling inside a box whose height is
+   rounded to whole lines. Every line sits on the --line grid. An entry with
+   more than two bullets shows two until it is hovered, or clicked to stay
+   open (site.js). */
+.cv {
   height: min(80vh, 900px);
   height: round(down, min(80vh, 900px), var(--line));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tree-ink) transparent;
+  padding-right: 1ch;
+}
+
+.cv p,
+.cv li,
+.cv dt,
+.cv dd,
+.cv h3 {
+  line-height: var(--line);
+}
+
+.cv a {
+  color: var(--emphasis);
+  text-decoration: none;
+}
+
+.cv a:hover,
+.cv a:focus-visible {
+  text-decoration: underline;
+}
+
+.cv-name,
+.cv-title,
+.cv dt {
+  font-weight: 600;
+}
+
+.cv-contact,
+.cv-summary {
+  opacity: 0.75;
+}
+
+.cv-summary,
+.cv-role {
+  font-style: italic;
+}
+
+.cv-section {
+  margin-top: var(--line);
+}
+
+.cv h3 {
+  font: inherit;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.cv h3::before {
+  content: "# ";
+  color: var(--tree-ink);
+}
+
+.cv-entry + .cv-entry {
+  margin-top: var(--line);
+}
+
+/* Name and place on one line, role and dates on the next; the right-hand
+   part drops below when the line is too narrow. */
+.cv-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 2ch;
+}
+
+.cv-where,
+.cv-when {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* When an entry's role and dates can't share a line, it lists them one under
+   the other: name, place, dates, role. */
+@container (max-width: 78ch) {
+  .cv-entry {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cv-entry > .cv-row {
+    display: contents;
+  }
+
+  .cv-entry .cv-row:not(.cv-role) .cv-what { order: 1; }
+  .cv-entry .cv-where { order: 2; }
+  .cv-entry .cv-when { order: 3; }
+  .cv-entry .cv-role .cv-what { order: 4; }
+  .cv-entry > ul { order: 5; }
+
+  .cv-entry > .cv-toggle {
+    order: 6;
+    align-self: flex-start;
+  }
+}
+
+.cv ul {
+  list-style: none;
+  padding-left: 2ch;
+}
+
+/* Bullets are a "-" hanging in the indent. The selector matches
+   `.slots li::before` (the tree's bars) so that it can replace it. */
+.slots .cv li::before {
+  content: "-";
+  top: 0;
+  bottom: auto;
+  left: -2ch;
+}
+
+.cv-entry.is-collapsible {
+  cursor: pointer;
+}
+
+.cv-entry.is-collapsible:not(.is-open) .cv-more {
+  display: none;
+}
+
+.cv-toggle {
+  margin-left: 2ch;
+  padding: 0;
   border: 0;
+  background: none;
+  font: inherit;
+  line-height: var(--line);
+  color: var(--emphasis);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .cv-entry.is-collapsible:hover .cv-more {
+    display: list-item;
+  }
+
+  .cv-entry.is-collapsible:not(.is-open):hover .cv-toggle {
+    display: none;
+  }
+}
+
+.cv-skills dd {
+  display: inline;
+  margin: 0;
+}
+
+.cv-skills dt {
+  display: inline;
 }
 
 /* Sounds: track name and arrows on one line, the player below. */
