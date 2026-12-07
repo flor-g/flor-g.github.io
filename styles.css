@@ -1177,6 +1177,14 @@ body {
   color: var(--emphasis);
 }
 
+.gacha-machine.is-spent {
+  cursor: default;
+}
+
+.gacha-machine.is-spent .gacha-spoke {
+  color: var(--foreground);
+}
+
 .gacha-cap-0 { color: var(--emphasis); }
 .gacha-cap-1 { color: var(--accent); }
 .gacha-cap-2 { color: var(--foreground); }

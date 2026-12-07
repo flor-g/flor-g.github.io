@@ -1,6 +1,8 @@
-// Thoughts gachapon (home page). Turning the crank drops capsules that open
-// into words taken from the Markdown entries of window.casualWritingDocuments;
-// the words pile up in the tray. Picking at least MIN_PICKS of them and pressing
+// Thoughts gachapon (home page). Each turn of the crank drops one capsule,
+// which bursts into WORDS_PER_EGG words taken from the Markdown entries of
+// window.casualWritingDocuments (never words from an entry's title); the words
+// pile up in the tray. A session (until [empty]) holds at most MAX_EGGS
+// capsules. After n capsules, picking at least 2n - 1 words and pressing
 // "match" names the entry that contains the most of the picked words.
 (function () {
   // The machine. "~" marks dome cells that hold capsules, "K" the crank's
@@ -27,8 +29,10 @@
   const ART_H = ART.length;
   const CAPSULES = 'oO@0';
   const SPOKES = ['|', '/', '-', '\\'];
-  const BATCH = 7;
-  const MIN_PICKS = 5;
+  const SHARDS = "*.'`,";
+  const WORDS_PER_EGG = 5;
+  const MAX_EGGS = 5;
+  const minPicks = (eggs) => Math.max(1, 2 * eggs - 1);
   const STACK_TRAY_ROWS = 9;
   const MIN_SIDE_TRAY = 22;
 
@@ -110,13 +114,15 @@
       });
   };
 
-  // One record per readable entry: its word counts and total word count.
+  // One record per readable entry: its word counts, total word count, and the
+  // words the machine may hand out (none that appear in any entry's title).
   let entriesPromise = null;
   const loadEntries = () => {
     if (entriesPromise) return entriesPromise;
     const docs = (Array.isArray(window.casualWritingDocuments) ? window.casualWritingDocuments : []).filter(
       (doc) => doc && doc.title && doc.type === 'markdown' && isLocalMarkdownPath(doc.src)
     );
+    const titleWords = new Set(docs.flatMap((doc) => tokenize(doc.title)));
     entriesPromise = Promise.all(
       docs.map(async (doc) => {
         let text = '';
@@ -124,12 +130,13 @@
           const response = await fetch(doc.src);
           if (response.ok) text = proseOf(await response.text());
         } catch (error) {
-          // Unreadable (e.g. opened from file://): fall back to the title alone.
+          // Unreadable (e.g. opened from file://): the entry has no words.
         }
         const counts = new Map();
-        tokenize(`${doc.title} ${text}`).forEach((w) => counts.set(w, (counts.get(w) || 0) + 1));
+        tokenize(text).forEach((w) => counts.set(w, (counts.get(w) || 0) + 1));
         const total = [...counts.values()].reduce((a, b) => a + b, 0);
-        return { doc, counts, total, vocab: [...counts.keys()] };
+        const vocab = [...counts.keys()].filter((w) => !titleWords.has(w));
+        return { doc, counts, total, vocab };
       })
     ).then((entries) => entries.filter((entry) => entry.vocab.length));
     return entriesPromise;
@@ -248,7 +255,9 @@
       grid: [],
       words: [], // { text, width, frac, x, y, node }
       picked: new Set(),
-      busy: false,
+      eggs: 0, // capsules dropped this session (since the last [empty])
+      queued: 0, // turns waiting for the capsule before them to land
+      dispensing: false,
       spoke: 0,
       dome: new Map(),
       matched: false,
@@ -456,15 +465,18 @@
 
     const updateControls = () => {
       const n = state.picked.size;
-      ui.turnButton.disabled = state.busy;
-      ui.clearButton.disabled = state.busy || !state.words.length;
-      ui.matchButton.disabled = state.busy || n < MIN_PICKS;
-      if (!state.words.length) {
+      const need = minPicks(state.eggs);
+      const spent = state.eggs + state.queued >= MAX_EGGS;
+      ui.turnButton.disabled = spent;
+      ui.machine.classList.toggle('is-spent', spent);
+      ui.machine.title = spent ? 'Out of capsules: [empty] to start over' : 'Turn the crank';
+      ui.clearButton.disabled = state.dispensing || (!state.eggs && !state.words.length);
+      ui.matchButton.disabled = state.dispensing || n < need;
+      if (!state.eggs) {
         ui.count.textContent = 'turn the crank';
-      } else if (n < MIN_PICKS) {
-        ui.count.textContent = `picked ${n}/${MIN_PICKS}`;
       } else {
-        ui.count.textContent = `picked ${n}`;
+        const picks = n < need ? `picked ${n}/${need}` : `picked ${n}`;
+        ui.count.textContent = `${state.eggs}/${MAX_EGGS} eggs · ${picks}`;
       }
     };
 
@@ -495,7 +507,7 @@
     const match = async () => {
       const entries = await loadEntries();
       const picked = [...state.picked];
-      if (!entries.length || picked.length < MIN_PICKS) return;
+      if (!entries.length || state.dispensing || picked.length < minPicks(state.eggs)) return;
 
       // Most picked words in common wins; ties go to the entry where those
       // words make up more of the text.
@@ -541,12 +553,10 @@
       }
     };
 
-    // A capsule rolls off the chute, arcs over and lands where the word will sit.
-    const fly = async (spot, width) => {
+    // A capsule rolls off the chute and arcs over to (tx, ty).
+    const fly = async (tx, ty) => {
       const sx = state.layout.machineX + EXIT_AT.x;
       const sy = EXIT_AT.y;
-      const tx = spot.x + Math.floor((width - 1) / 2);
-      const ty = spot.y;
       const apex = Math.max(0, Math.min(sy, ty) - 2 - randInt(3));
       const steps = clamp(Math.round(Math.hypot(tx - sx, ty - sy) / 1.6), 8, 22);
       ui.capsule.hidden = false;
@@ -561,23 +571,47 @@
         place(ui.capsule, Math.round(x), clamp(Math.round(y), 0, state.layout.rows - 1));
         await sleep(26);
       }
-      // Crack it open.
-      ui.capsule.textContent = '()';
-      place(ui.capsule, Math.max(state.layout.tray.x0, tx - 0), ty);
-      await sleep(90);
-      ui.capsule.textContent = '( )';
-      place(ui.capsule, Math.max(state.layout.tray.x0, tx - 1), ty);
-      await sleep(90);
-      ui.capsule.hidden = true;
     };
 
-    const sample = (entries, n) => {
+    // The capsule cracks open at (cx, cy) and bursts: one shard flies to the
+    // spot of each of its words.
+    const burst = async (cx, cy, words) => {
+      const left = state.layout.tray.x0;
+      const frames = [['()', 0], ['( )', 1], ['\\*/', 1]];
+      for (const [glyph, back] of frames) {
+        ui.capsule.textContent = glyph;
+        place(ui.capsule, Math.max(left, cx - back), cy);
+        await sleep(85);
+      }
+      ui.capsule.hidden = true;
+      const shards = words.map((word) => {
+        const node = el('span', 'gacha-capsule', SHARDS[randInt(SHARDS.length)]);
+        node.setAttribute('aria-hidden', 'true');
+        ui.stage.appendChild(node);
+        return { node, word, lift: 1 + randInt(3) };
+      });
+      const steps = 10;
+      for (let i = 0; i <= steps; i += 1) {
+        const t = i / steps;
+        shards.forEach(({ node, word, lift }) => {
+          const tx = word.x + Math.floor((word.width - 1) / 2);
+          const x = cx + (tx - cx) * t;
+          const y = cy + (word.y - cy) * t - lift * 4 * t * (1 - t);
+          place(node, Math.round(x), clamp(Math.round(y), 0, state.layout.rows - 1));
+        });
+        await sleep(28);
+      }
+      shards.forEach(({ node }) => node.remove());
+    };
+
+    // Up to n words not already in the tray, each passing `fits`.
+    const sample = (entries, n, fits) => {
       const taken = new Set(state.words.map((w) => w.text));
       const out = [];
       for (let tries = 0; out.length < n && tries < n * 40; tries += 1) {
         const entry = entries[randInt(entries.length)];
         const word = entry.vocab[randInt(entry.vocab.length)];
-        if (!taken.has(word)) {
+        if (word && !taken.has(word) && fits(word)) {
           taken.add(word);
           out.push(word);
         }
@@ -585,54 +619,89 @@
       return out;
     };
 
-    const turn = async () => {
-      if (state.busy || (!state.layout && !measure())) return;
-      state.busy = true;
+    // One capsule: its words land around one spot in the tray. Returns false,
+    // without turning the crank, when none of them fit.
+    const dispenseEgg = async (entries, animate) => {
+      const trayWidth = state.layout.tray.x1 - state.layout.tray.x0 + 1;
+      // Most capsules land around the middle of the tray.
+      const landing = (Math.random() + Math.random()) / 2;
+      const words = [];
+      for (const text of sample(entries, WORDS_PER_EGG, (w) => cellWidth(w) <= trayWidth - 2)) {
+        const width = cellWidth(text);
+        const frac = clamp(landing + (Math.random() - 0.5) * 0.5, 0, 1);
+        const spot = settle(width, frac);
+        if (!spot) break;
+        const word = { text, width, frac, ...spot };
+        word.node = makeWordNode(word);
+        mark(spot.x, spot.y, width, true);
+        // Listed now so a resize mid-flight moves these words with the rest.
+        state.words.push(word);
+        words.push(word);
+      }
+      if (!words.length) return false;
+
+      await crank(animate);
+      if (animate) {
+        const { x0, x1, y0 } = state.layout.tray;
+        const cx = clamp(Math.round(x0 + landing * (x1 - x0)), x0 + 1, Math.max(x0 + 1, x1 - 2));
+        const cy = Math.max(y0, Math.min(...words.map((w) => w.y)) - 1);
+        await fly(cx, cy);
+        await burst(cx, cy, words);
+      }
+      words.forEach((word) => {
+        if (!state.words.includes(word)) return; // dropped by a resize
+        place(word.node, word.x, word.y);
+        word.node.classList.add('is-new');
+        ui.tray.appendChild(word.node);
+        setTimeout(() => word.node.classList.remove('is-new'), 900);
+      });
+      return true;
+    };
+
+    // Capsules come out one at a time; turns made meanwhile wait their turn.
+    const dispense = async () => {
+      state.dispensing = true;
       updateControls();
+      let note = '';
       try {
         const entries = await loadEntries();
         if (!entries.length) {
-          ui.count.textContent = 'the machine is empty';
+          state.queued = 0;
+          note = 'the machine is empty';
           return;
         }
         const animate = !reduceMotion.matches;
-        const trayWidth = state.layout.tray.x1 - state.layout.tray.x0 + 1;
-        let full = false;
-        for (const text of sample(entries, BATCH)) {
-          const width = cellWidth(text);
-          if (width > trayWidth - 2) continue;
-          // Most capsules land around the middle of the tray.
-          const frac = (Math.random() + Math.random()) / 2;
-          const spot = settle(width, frac);
-          if (!spot) {
-            full = true;
-            break;
+        while (state.queued > 0) {
+          state.queued -= 1;
+          state.eggs += 1;
+          updateControls();
+          if (!(await dispenseEgg(entries, animate))) {
+            state.eggs -= 1;
+            state.queued = 0;
+            note = 'tray full · pick or [empty]';
           }
-          const word = { text, width, frac, ...spot };
-          word.node = makeWordNode(word);
-          mark(spot.x, spot.y, width, true);
-          await crank(animate);
-          if (animate) await fly(spot, width);
-          place(word.node, spot.x, spot.y);
-          word.node.classList.add('is-new');
-          ui.tray.appendChild(word.node);
-          state.words.push(word);
-          setTimeout(() => word.node.classList.remove('is-new'), 900);
         }
-        if (full) ui.count.textContent = 'tray full';
       } finally {
-        state.busy = false;
-        const fullNote = ui.count.textContent === 'tray full';
+        state.dispensing = false;
         updateControls();
-        if (fullNote) ui.count.textContent = 'tray full · pick or [empty]';
+        if (note) ui.count.textContent = note;
       }
     };
 
+    const turn = () => {
+      if (state.eggs + state.queued >= MAX_EGGS || (!state.layout && !measure())) return;
+      clearMatch();
+      state.queued += 1;
+      updateControls();
+      if (!state.dispensing) dispense();
+    };
+
     const empty = () => {
-      if (state.busy) return;
+      if (state.dispensing) return;
       state.words.forEach((word) => word.node.remove());
       state.words = [];
       state.picked.clear();
+      state.eggs = 0;
       state.matched = false;
       ui.result.replaceChildren();
       if (state.layout) resetGrid();
