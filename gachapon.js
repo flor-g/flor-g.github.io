@@ -154,10 +154,10 @@
   const buildDom = () => {
     const item = el('li', 'gacha');
 
-    // The machine folds away under its own row, closed at first.
+    // The machine folds away under its own row, open at first.
     const head = el('button', 'gacha-head');
     head.type = 'button';
-    head.setAttribute('aria-expanded', 'false');
+    head.setAttribute('aria-expanded', 'true');
     head.setAttribute('aria-controls', 'gacha-body');
     const branch = el('span', 'branch');
     branch.setAttribute('aria-hidden', 'true');
@@ -203,11 +203,11 @@
     const result = el('div', 'gacha-result');
     result.setAttribute('aria-live', 'polite');
 
-    body.append(stage, controls, result);
+    // Buttons and hints sit above the machine, at the right.
+    body.append(controls, stage, result);
     box.append(rule(), body, rule());
     const leafBody = el('div', 'leaf-body');
     leafBody.id = 'gacha-body';
-    leafBody.hidden = true;
     leafBody.appendChild(box);
     item.append(head, leafBody);
 

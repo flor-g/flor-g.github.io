@@ -390,11 +390,11 @@ h2 {
   right: 0;
 }
 
-/* Résumé: the text of resume.pdf, scrolling inside a box whose height is
-   rounded to whole lines. Every line sits on the --line grid. An entry with
-   more than two bullets shows two until it is hovered, or clicked to stay
-   open (site.js). */
+/* Résumé: the text of resume.pdf, set in Times New Roman like the PDF and
+   scrolling inside a box whose height is rounded to whole lines. An entry
+   with more than two bullets shows two until it is clicked (site.js). */
 .cv {
+  font-family: "Times New Roman", Times, serif;
   height: min(80vh, 900px);
   height: round(down, min(80vh, 900px), var(--line));
   overflow-y: auto;
@@ -404,22 +404,48 @@ h2 {
   padding-right: 1ch;
 }
 
+/* The résumé's text is set tighter than the page's line grid. */
+.cv {
+  --cv-leading: 1.35;
+}
+
 .cv p,
 .cv li,
 .cv dt,
 .cv dd,
 .cv h3 {
-  line-height: var(--line);
+  line-height: var(--cv-leading);
 }
 
+/* Links look like the text around them, followed by a small arrow (not on
+   the contact line, whose addresses read as links already). */
 .cv a {
-  color: var(--emphasis);
+  color: inherit;
   text-decoration: none;
 }
 
 .cv a:hover,
 .cv a:focus-visible {
   text-decoration: underline;
+}
+
+.cv a::after {
+  content: "\2197";
+  display: inline-block;
+  margin-left: 0.2em;
+  font-size: 0.75em;
+  font-weight: 400;
+  opacity: 0.55;
+}
+
+.cv a:hover::after,
+.cv a:focus-visible::after {
+  color: var(--emphasis);
+  opacity: 1;
+}
+
+.cv-contact a::after {
+  content: none;
 }
 
 .cv-name,
@@ -442,63 +468,67 @@ h2 {
   margin-top: var(--line);
 }
 
+/* Section headings: Helvetica, spaced out. */
 .cv h3 {
   font: inherit;
+  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
   font-weight: 600;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
 }
 
-.cv h3::before {
-  content: "# ";
-  color: var(--tree-ink);
-}
-
 .cv-entry + .cv-entry {
-  margin-top: var(--line);
+  margin-top: calc(var(--line) / 3);
 }
 
-/* Name and place on one line, role and dates on the next; the right-hand
-   part drops below when the line is too narrow. */
-.cv-row {
+/* Each entry reads: name; place | dates, left-aligned on one line (wrapping
+   only if they don't fit); role; bullets. The markup keeps the PDF's two rows
+   (name + place, role + dates); `display: contents` lets the entry reorder
+   their parts. */
+.cv-entry {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  column-gap: 2ch;
+  align-items: baseline;
+}
+
+.cv-entry > .cv-row {
+  display: contents;
+}
+
+.cv-entry .cv-what,
+.cv-entry > ul,
+.cv-entry > .cv-toggle {
+  flex-basis: 100%;
+}
+
+.cv-entry .cv-row:not(.cv-role) .cv-what { order: 1; }
+.cv-entry .cv-where { order: 2; }
+.cv-entry .cv-when { order: 3; }
+.cv-entry .cv-role .cv-what { order: 4; }
+.cv-entry > ul { order: 5; }
+.cv-entry > .cv-toggle {
+  order: 6;
+  text-align: left;
 }
 
 .cv-where,
 .cv-when {
-  margin-left: auto;
-  text-align: right;
+  font-size: calc(var(--fs) - 2px);
+  line-height: var(--cv-leading);
+  color: var(--muted);
+  /* The muted colour at 95% opacity (--muted itself is 70% in light mode). */
+  color: rgb(from var(--muted) r g b / 0.95);
 }
 
-/* When an entry's role and dates can't share a line, it lists them one under
-   the other: name, place, dates, role. */
-@container (max-width: 78ch) {
-  .cv-entry {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .cv-entry > .cv-row {
-    display: contents;
-  }
-
-  .cv-entry .cv-row:not(.cv-role) .cv-what { order: 1; }
-  .cv-entry .cv-where { order: 2; }
-  .cv-entry .cv-when { order: 3; }
-  .cv-entry .cv-role .cv-what { order: 4; }
-  .cv-entry > ul { order: 5; }
-
-  .cv-entry > .cv-toggle {
-    order: 6;
-    align-self: flex-start;
-  }
+.cv-when::before {
+  content: "|";
+  padding: 0 0.6em;
 }
 
 .cv ul {
   list-style: none;
   padding-left: 2ch;
+  font-size: calc(var(--fs) - 2px);
 }
 
 /* Bullets are a "-" hanging in the indent. The selector matches
@@ -508,6 +538,7 @@ h2 {
   top: 0;
   bottom: auto;
   left: -2ch;
+  line-height: inherit;
 }
 
 .cv-entry.is-collapsible {
@@ -524,19 +555,10 @@ h2 {
   border: 0;
   background: none;
   font: inherit;
-  line-height: var(--line);
+  font-size: calc(var(--fs) - 2px);
+  line-height: var(--cv-leading);
   color: var(--emphasis);
   cursor: pointer;
-}
-
-@media (hover: hover) {
-  .cv-entry.is-collapsible:hover .cv-more {
-    display: list-item;
-  }
-
-  .cv-entry.is-collapsible:not(.is-open):hover .cv-toggle {
-    display: none;
-  }
 }
 
 .cv-skills dd {
@@ -670,7 +692,7 @@ h2 {
   }
 }
 
-/* Subpages (Papers & Essays, Thoughts) ----------------------------------
+/* Subpages (Research, Thoughts) ----------------------------------
    Left: the open document as a tree ending in a boxed viewer.
    Right: the folder, "../Name", listing its documents. */
 
@@ -1392,6 +1414,7 @@ body {
 .gacha-controls {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0 2ch;
 }
 

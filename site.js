@@ -131,8 +131,8 @@
   };
 
   // Résumé (home page): an entry with more than two bullets shows its first
-  // two. Hovering shows the rest; a click on the entry (not on a link) or on
-  // its [+n more] button keeps them open until clicked again.
+  // two. A click on the entry (not on a link) or on its [+n more] button shows
+  // the rest, and another click hides them again.
   const initResume = () => {
     document.querySelectorAll('.cv-entry').forEach((entry) => {
       const list = entry.querySelector(':scope > ul');

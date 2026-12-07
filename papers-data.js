@@ -1,4 +1,4 @@
-// Papers & Essays. The menus sort these by `modified` (newest first); entries
+// Research (papers.html). The menus sort these by `modified` (newest first); entries
 // without a date go last. `modified` is shown above the document, not in the menu.
 // `repo` (optional) is the paper's public code on GitHub; the menus show a
 // GitHub icon linking to it. `parts` (optional) puts several documents under one
