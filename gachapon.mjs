@@ -777,419 +777,446 @@ const loadEntries = async () => {
   return G.buildEntries(docs, readSite);
 };
 
-// State ------------------------------------------------------------------------------
+// Screen mode ------------------------------------------------------------------------
+// The full-screen game: alternate screen, colours, keys and mouse.
 
-// The stage is at most this wide, so the tray stays near the machine.
-const MAX_COLS = 80;
-// Rows above the stage (controls, gap) and below it (gap, three result lines, help).
-const TOP = 2;
-const BOTTOM = 5;
+const runScreen = () => {
+  // State ------------------------------------------------------------------------------
 
-const state = {
-  tray: null, // a GachaponEngine.Tray for the window's width
-  words: [], // { text, width, frac, x, y, landed, fresh }
-  picked: new Set(),
-  focus: null,
-  eggs: 0,
-  queued: 0,
-  dispensing: false,
-  spoke: 0,
-  dome: G.shuffleDome(),
-  match: null, // { title, hits, total, place }
-  hitSet: null,
-  note: 'reading the thoughts…',
-  capsule: null, // { glyph, x, y }
-  shards: [], // { glyph, x, y }
-  entries: null,
-  buttons: [], // click areas of [turn] [match] [empty]
-};
+  // The stage is at most this wide, so the tray stays near the machine.
+  const MAX_COLS = 80;
+  // Rows above the stage (controls, gap) and below it (gap, three result lines, help).
+  const TOP = 2;
+  const BOTTOM = 5;
 
-const spent = () => state.eggs + state.queued >= G.MAX_EGGS;
-const canTurn = () => !spent() && state.entries && state.entries.length > 0;
-const canMatch = () => !state.dispensing && state.entries && state.picked.size >= G.minPicks(state.eggs) && state.eggs > 0;
-const canEmpty = () => !state.dispensing && (state.eggs > 0 || state.words.length > 0);
+  const state = {
+    tray: null, // a GachaponEngine.Tray for the window's width
+    words: [], // { text, width, frac, x, y, landed, fresh }
+    picked: new Set(),
+    focus: null,
+    eggs: 0,
+    queued: 0,
+    dispensing: false,
+    spoke: 0,
+    dome: G.shuffleDome(),
+    match: null, // { title, hits, total, place }
+    hitSet: null,
+    note: 'reading the thoughts…',
+    capsule: null, // { glyph, x, y }
+    shards: [], // { glyph, x, y }
+    entries: null,
+    buttons: [], // click areas of [turn] [match] [empty]
+  };
 
-const stageCols = () => Math.min(MAX_COLS, (process.stdout.columns || 80) - 2);
+  const spent = () => state.eggs + state.queued >= G.MAX_EGGS;
+  const canTurn = () => !spent() && state.entries && state.entries.length > 0;
+  const canMatch = () => !state.dispensing && state.entries && state.picked.size >= G.minPicks(state.eggs) && state.eggs > 0;
+  const canEmpty = () => !state.dispensing && (state.eggs > 0 || state.words.length > 0);
 
-// A new tray when the window's width changes: the pile settles again in the
-// same order, and words that no longer fit leave.
-const measure = () => {
-  const cols = stageCols();
-  if (state.tray && state.tray.layout.cols === cols) return;
-  state.tray = new G.Tray(cols);
-  const kept = state.tray.refill(state.words);
-  state.words.forEach((word) => {
-    if (!kept.includes(word)) state.picked.delete(word.text);
-  });
-  state.words = kept;
-  if (state.focus && !kept.includes(state.focus)) state.focus = null;
-};
+  const stageCols = () => Math.min(MAX_COLS, (process.stdout.columns || 80) - 2);
 
-// Drawing -------------------------------------------------------------------------------
+  // A new tray when the window's width changes: the pile settles again in the
+  // same order, and words that no longer fit leave.
+  const measure = () => {
+    const cols = stageCols();
+    if (state.tray && state.tray.layout.cols === cols) return;
+    state.tray = new G.Tray(cols);
+    const kept = state.tray.refill(state.words);
+    state.words.forEach((word) => {
+      if (!kept.includes(word)) state.picked.delete(word.text);
+    });
+    state.words = kept;
+    if (state.focus && !kept.includes(state.focus)) state.focus = null;
+  };
 
-const noColor = 'NO_COLOR' in process.env;
-const trueColor = /truecolor|24bit/i.test(process.env.COLORTERM || '');
-const fg = (hex, c256) => {
-  if (noColor) return '';
-  if (!trueColor) return `38;5;${c256}`;
-  const n = parseInt(hex.slice(1), 16);
-  return `38;2;${n >> 16};${(n >> 8) & 255};${n & 255}`;
-};
-const bg = (hex, c256) => (noColor ? '' : fg(hex, c256).replace(/^38/, '48'));
-// The site's colours: emphasis #bf3a0a, accent #d6a594.
-const EMPHASIS = fg('#bf3a0a', 166);
-const ACCENT = fg('#d6a594', 180);
-const STYLES = {
-  plain: '',
-  dim: '2',
-  bold: '1',
-  cap0: EMPHASIS || '1',
-  cap1: ACCENT,
-  cap2: '',
-  cap3: '2',
-  spoke: [EMPHASIS, '1'].filter(Boolean).join(';'),
-  word: '',
-  fresh: ACCENT || '1',
-  picked: noColor ? '7' : [bg('#bf3a0a', 166), fg('#e6e4e3', 254)].join(';'),
-  miss: '2',
-  title: [EMPHASIS, '1'].filter(Boolean).join(';'),
-};
+  // Drawing -------------------------------------------------------------------------------
 
-const makeScreen = (w, h) => Array.from({ length: h }, () => Array.from({ length: w }, () => ({ c: ' ', s: 'plain' })));
+  const noColor = 'NO_COLOR' in process.env;
+  const trueColor = /truecolor|24bit/i.test(process.env.COLORTERM || '');
+  const fg = (hex, c256) => {
+    if (noColor) return '';
+    if (!trueColor) return `38;5;${c256}`;
+    const n = parseInt(hex.slice(1), 16);
+    return `38;2;${n >> 16};${(n >> 8) & 255};${n & 255}`;
+  };
+  const bg = (hex, c256) => (noColor ? '' : fg(hex, c256).replace(/^38/, '48'));
+  // The site's colours: emphasis #bf3a0a, accent #d6a594.
+  const EMPHASIS = fg('#bf3a0a', 166);
+  const ACCENT = fg('#d6a594', 180);
+  const STYLES = {
+    plain: '',
+    dim: '2',
+    bold: '1',
+    cap0: EMPHASIS || '1',
+    cap1: ACCENT,
+    cap2: '',
+    cap3: '2',
+    spoke: [EMPHASIS, '1'].filter(Boolean).join(';'),
+    word: '',
+    fresh: ACCENT || '1',
+    picked: noColor ? '7' : [bg('#bf3a0a', 166), fg('#e6e4e3', 254)].join(';'),
+    miss: '2',
+    title: [EMPHASIS, '1'].filter(Boolean).join(';'),
+  };
 
-// Writes text into the screen; a wide character takes two cells, the second
-// left empty. A cell overwritten in half a wide character blanks the other half.
-const put = (screen, x, y, text, s = 'plain', extra = '') => {
-  const row = screen[y];
-  if (!row) return;
-  for (const c of text) {
-    const w = cellWidth(c);
-    if (x < 0 || x + w > row.length) {
-      x += w;
-      continue;
-    }
-    for (let i = x; i < x + w; i += 1) {
-      if (row[i].c === '' && i > 0) row[i - 1] = { c: ' ', s: row[i - 1].s };
-      if (row[i + 1] && row[i + 1].c === '' && !(i + 1 < x + w)) row[i + 1] = { c: ' ', s: row[i + 1].s };
-    }
-    row[x] = { c, s, extra };
-    if (w === 2) row[x + 1] = { c: '', s, extra };
-    x += w;
-  }
-};
+  const makeScreen = (w, h) => Array.from({ length: h }, () => Array.from({ length: w }, () => ({ c: ' ', s: 'plain' })));
 
-const sgr = (cell) => {
-  const codes = [STYLES[cell.s], cell.extra].filter(Boolean).join(';');
-  return `\x1b[0${codes ? `;${codes}` : ''}m`;
-};
-
-const paint = (screen) => {
-  let outText = '\x1b[H';
-  screen.forEach((row, y) => {
-    let last = null;
-    row.forEach((cell) => {
-      if (cell.c === '') return;
-      const code = sgr(cell);
-      if (code !== last) {
-        outText += code;
-        last = code;
+  // Writes text into the screen; a wide character takes two cells, the second
+  // left empty. A cell overwritten in half a wide character blanks the other half.
+  const put = (screen, x, y, text, s = 'plain', extra = '') => {
+    const row = screen[y];
+    if (!row) return;
+    for (const c of text) {
+      const w = cellWidth(c);
+      if (x < 0 || x + w > row.length) {
+        x += w;
+        continue;
       }
-      outText += cell.c;
+      for (let i = x; i < x + w; i += 1) {
+        if (row[i].c === '' && i > 0) row[i - 1] = { c: ' ', s: row[i - 1].s };
+        if (row[i + 1] && row[i + 1].c === '' && !(i + 1 < x + w)) row[i + 1] = { c: ' ', s: row[i + 1].s };
+      }
+      row[x] = { c, s, extra };
+      if (w === 2) row[x + 1] = { c: '', s, extra };
+      x += w;
+    }
+  };
+
+  const sgr = (cell) => {
+    const codes = [STYLES[cell.s], cell.extra].filter(Boolean).join(';');
+    return `\x1b[0${codes ? `;${codes}` : ''}m`;
+  };
+
+  const paint = (screen) => {
+    let outText = '\x1b[H';
+    screen.forEach((row, y) => {
+      let last = null;
+      row.forEach((cell) => {
+        if (cell.c === '') return;
+        const code = sgr(cell);
+        if (code !== last) {
+          outText += code;
+          last = code;
+        }
+        outText += cell.c;
+      });
+      outText += '\x1b[0m\x1b[K';
+      if (y < screen.length - 1) outText += '\r\n';
     });
-    outText += '\x1b[0m\x1b[K';
-    if (y < screen.length - 1) outText += '\r\n';
-  });
-  outText += '\x1b[J';
-  process.stdout.write(outText);
-};
+    outText += '\x1b[J';
+    process.stdout.write(outText);
+  };
 
-const termSize = () => ({ w: process.stdout.columns || 80, h: process.stdout.rows || 24 });
+  const termSize = () => ({ w: process.stdout.columns || 80, h: process.stdout.rows || 24 });
 
-const origin = () => ({ x: 1, y: TOP });
+  const origin = () => ({ x: 1, y: TOP });
 
-const draw = () => {
-  measure();
-  const { w, h } = termSize();
-  const { layout } = state.tray;
-  const need = { w: G.ART_W + 2, h: TOP + layout.rows + BOTTOM };
-  const screen = makeScreen(w, h);
-  if (w < need.w || h < need.h) {
-    put(screen, 0, 0, 'Make the window bigger:', 'bold');
-    put(screen, 0, 1, `at least ${need.w} x ${need.h}, now ${w} x ${h}`);
-    put(screen, 0, 2, 'q quits', 'dim');
+  const draw = () => {
+    measure();
+    const { w, h } = termSize();
+    const { layout } = state.tray;
+    const need = { w: G.ART_W + 2, h: TOP + layout.rows + BOTTOM };
+    const screen = makeScreen(w, h);
+    if (w < need.w || h < need.h) {
+      put(screen, 0, 0, 'Make the window bigger:', 'bold');
+      put(screen, 0, 1, `at least ${need.w} x ${need.h}, now ${w} x ${h}`);
+      put(screen, 0, 2, 'q quits', 'dim');
+      paint(screen);
+      return;
+    }
+    const o = origin();
+
+    // Controls, at the right above the machine.
+    state.buttons = [];
+    const parts = [
+      ['[turn]', 'turn', canTurn()],
+      ['[match]', 'match', canMatch()],
+      ['[empty]', 'empty', canEmpty()],
+    ];
+    const count = state.note || (state.eggs ? G.countLine(state.eggs, state.picked.size) : G.NOTES.start);
+    // In a narrow window the title gives way, then the count drops a row.
+    const buttonsWidth = parts.reduce((sum, [label]) => sum + label.length + 1, 0);
+    const TITLE = 'gachapon.exe';
+    const countBelow = buttonsWidth + cellWidth(count) > layout.cols;
+    const rowWidth = buttonsWidth + (countBelow ? 0 : cellWidth(count));
+    const withTitle = rowWidth + TITLE.length + 2 <= layout.cols;
+    if (withTitle) put(screen, o.x, 0, TITLE, 'title');
+    let cx = o.x + Math.max(withTitle ? TITLE.length + 2 : 0, layout.cols - rowWidth);
+    const countX = cx;
+    parts.forEach(([label, action, enabled]) => {
+      put(screen, cx, 0, label, enabled ? 'bold' : 'dim');
+      state.buttons.push({ action, x0: cx, x1: cx + label.length - 1, y: 0 });
+      cx += label.length + 1;
+    });
+    if (countBelow) put(screen, countX, 1, count, 'dim');
+    else put(screen, cx, 0, count, 'dim');
+
+    // The machine.
+    const isSpent = spent();
+    G.machineRows(state.dome, state.spoke).forEach((row, y) => {
+      row.forEach((cell, x) => {
+        const style =
+          cell.kind === 'cap' ? `cap${cell.cap}` : cell.kind === 'spoke' ? (isSpent ? 'plain' : 'spoke') : isSpent ? 'dim' : 'plain';
+        put(screen, o.x + layout.machineX + x, o.y + y, cell.char, style);
+      });
+    });
+
+    // The tray's ground, then the words on it.
+    put(screen, o.x + layout.floorX, o.y + layout.tray.floor - 1, '_'.repeat(Math.max(0, layout.cols - layout.floorX)));
+    state.words.forEach((word) => {
+      if (!word.landed) return;
+      const on = state.picked.has(word.text);
+      let s = word.fresh ? 'fresh' : 'word';
+      if (on) s = 'picked';
+      if (state.hitSet && on && !state.hitSet.has(word.text)) s = 'miss';
+      put(screen, o.x + word.x, o.y + word.y, word.text, s, word === state.focus ? '4' : '');
+    });
+    if (state.capsule) put(screen, o.x + state.capsule.x, o.y + state.capsule.y, state.capsule.glyph, 'cap0');
+    state.shards.forEach((shard) => put(screen, o.x + shard.x, o.y + shard.y, shard.glyph, 'cap1'));
+
+    // The match, under the stage.
+    const ry = o.y + layout.rows + 1;
+    if (state.match) {
+      const m = state.match;
+      put(screen, o.x, ry, '>> ', 'plain');
+      put(screen, o.x + 3, ry, m.title, 'title');
+      put(screen, o.x + 3 + cellWidth(m.title), ry, ` (${m.hits.length}/${m.total} words)`);
+      put(screen, o.x, ry + 1, `   ${m.hits.join(' · ')}`, 'dim');
+      put(screen, o.x, ry + 2, `   ${m.place}`, 'dim');
+    }
+    const HELP = ['t turn · ←↑↓→ move · space pick · m match · e empty · q quit', 't turn · space pick · m match · q quit'];
+    put(screen, o.x, h - 1, HELP.find((line) => cellWidth(line) <= layout.cols) || HELP[1], 'dim');
     paint(screen);
-    return;
-  }
-  const o = origin();
+  };
 
-  // Controls, at the right above the machine.
-  state.buttons = [];
-  const parts = [
-    ['[turn]', 'turn', canTurn()],
-    ['[match]', 'match', canMatch()],
-    ['[empty]', 'empty', canEmpty()],
-  ];
-  const count = state.note || (state.eggs ? G.countLine(state.eggs, state.picked.size) : G.NOTES.start);
-  // In a narrow window the title gives way, then the count drops a row.
-  const buttonsWidth = parts.reduce((sum, [label]) => sum + label.length + 1, 0);
-  const TITLE = 'gachapon.exe';
-  const countBelow = buttonsWidth + cellWidth(count) > layout.cols;
-  const rowWidth = buttonsWidth + (countBelow ? 0 : cellWidth(count));
-  const withTitle = rowWidth + TITLE.length + 2 <= layout.cols;
-  if (withTitle) put(screen, o.x, 0, TITLE, 'title');
-  let cx = o.x + Math.max(withTitle ? TITLE.length + 2 : 0, layout.cols - rowWidth);
-  const countX = cx;
-  parts.forEach(([label, action, enabled]) => {
-    put(screen, cx, 0, label, enabled ? 'bold' : 'dim');
-    state.buttons.push({ action, x0: cx, x1: cx + label.length - 1, y: 0 });
-    cx += label.length + 1;
-  });
-  if (countBelow) put(screen, countX, 1, count, 'dim');
-  else put(screen, cx, 0, count, 'dim');
+  // Words and focus --------------------------------------------------------------------------
 
-  // The machine.
-  const isSpent = spent();
-  G.machineRows(state.dome, state.spoke).forEach((row, y) => {
-    row.forEach((cell, x) => {
-      const style =
-        cell.kind === 'cap' ? `cap${cell.cap}` : cell.kind === 'spoke' ? (isSpent ? 'plain' : 'spoke') : isSpent ? 'dim' : 'plain';
-      put(screen, o.x + layout.machineX + x, o.y + y, cell.char, style);
-    });
-  });
+  const landed = () => state.words.filter((w) => w.landed);
 
-  // The tray's ground, then the words on it.
-  put(screen, o.x + layout.floorX, o.y + layout.tray.floor - 1, '_'.repeat(Math.max(0, layout.cols - layout.floorX)));
-  state.words.forEach((word) => {
-    if (!word.landed) return;
-    const on = state.picked.has(word.text);
-    let s = word.fresh ? 'fresh' : 'word';
-    if (on) s = 'picked';
-    if (state.hitSet && on && !state.hitSet.has(word.text)) s = 'miss';
-    put(screen, o.x + word.x, o.y + word.y, word.text, s, word === state.focus ? '4' : '');
-  });
-  if (state.capsule) put(screen, o.x + state.capsule.x, o.y + state.capsule.y, state.capsule.glyph, 'cap0');
-  state.shards.forEach((shard) => put(screen, o.x + shard.x, o.y + shard.y, shard.glyph, 'cap1'));
+  // Arrow keys: left and right step through the words in reading order; up and
+  // down go to the nearest word on a row above or below.
+  const moveFocus = (dir) => {
+    const words = landed().sort((a, b) => a.y - b.y || a.x - b.x);
+    if (!words.length) return;
+    const cur = state.focus && words.includes(state.focus) ? state.focus : null;
+    if (!cur) {
+      state.focus = words[0];
+      return;
+    }
+    if (dir === 'left' || dir === 'right') {
+      const i = words.indexOf(cur);
+      state.focus = words[(i + (dir === 'right' ? 1 : words.length - 1)) % words.length];
+      return;
+    }
+    const centre = (w) => w.x + w.width / 2;
+    const rows = words.filter((w) => (dir === 'up' ? w.y < cur.y : w.y > cur.y));
+    if (!rows.length) return;
+    const nearestY = dir === 'up' ? Math.max(...rows.map((w) => w.y)) : Math.min(...rows.map((w) => w.y));
+    const row = rows.filter((w) => w.y === nearestY);
+    row.sort((a, b) => Math.abs(centre(a) - centre(cur)) - Math.abs(centre(b) - centre(cur)));
+    state.focus = row[0];
+  };
 
-  // The match, under the stage.
-  const ry = o.y + layout.rows + 1;
-  if (state.match) {
-    const m = state.match;
-    put(screen, o.x, ry, '>> ', 'plain');
-    put(screen, o.x + 3, ry, m.title, 'title');
-    put(screen, o.x + 3 + cellWidth(m.title), ry, ` (${m.hits.length}/${m.total} words)`);
-    put(screen, o.x, ry + 1, `   ${m.hits.join(' · ')}`, 'dim');
-    put(screen, o.x, ry + 2, `   ${m.place}`, 'dim');
-  }
-  const HELP = ['t turn · ←↑↓→ move · space pick · m match · e empty · q quit', 't turn · space pick · m match · q quit'];
-  put(screen, o.x, h - 1, HELP.find((line) => cellWidth(line) <= layout.cols) || HELP[1], 'dim');
-  paint(screen);
-};
+  const clearMatch = () => {
+    state.match = null;
+    state.hitSet = null;
+  };
 
-// Words and focus --------------------------------------------------------------------------
+  const toggleWord = (word) => {
+    if (!word) return;
+    clearMatch();
+    if (state.picked.has(word.text)) state.picked.delete(word.text);
+    else state.picked.add(word.text);
+    state.focus = word;
+  };
 
-const landed = () => state.words.filter((w) => w.landed);
+  const match = () => {
+    if (!canMatch()) return;
+    const picked = [...state.picked];
+    const best = G.bestMatch(state.entries, picked);
+    state.hitSet = new Set(best.hits);
+    state.match = { title: best.entry.doc.title, hits: best.hits, total: picked.length, place: placeOf(best.entry.doc) };
+  };
 
-// Arrow keys: left and right step through the words in reading order; up and
-// down go to the nearest word on a row above or below.
-const moveFocus = (dir) => {
-  const words = landed().sort((a, b) => a.y - b.y || a.x - b.x);
-  if (!words.length) return;
-  const cur = state.focus && words.includes(state.focus) ? state.focus : null;
-  if (!cur) {
-    state.focus = words[0];
-    return;
-  }
-  if (dir === 'left' || dir === 'right') {
-    const i = words.indexOf(cur);
-    state.focus = words[(i + (dir === 'right' ? 1 : words.length - 1)) % words.length];
-    return;
-  }
-  const centre = (w) => w.x + w.width / 2;
-  const rows = words.filter((w) => (dir === 'up' ? w.y < cur.y : w.y > cur.y));
-  if (!rows.length) return;
-  const nearestY = dir === 'up' ? Math.max(...rows.map((w) => w.y)) : Math.min(...rows.map((w) => w.y));
-  const row = rows.filter((w) => w.y === nearestY);
-  row.sort((a, b) => Math.abs(centre(a) - centre(cur)) - Math.abs(centre(b) - centre(cur)));
-  state.focus = row[0];
-};
+  const empty = () => {
+    if (!canEmpty()) return;
+    state.words = [];
+    state.picked.clear();
+    state.focus = null;
+    state.eggs = 0;
+    state.note = '';
+    clearMatch();
+    state.tray?.clear();
+  };
 
-const clearMatch = () => {
-  state.match = null;
-  state.hitSet = null;
-};
+  // Dispensing ----------------------------------------------------------------------------------
 
-const toggleWord = (word) => {
-  if (!word) return;
-  clearMatch();
-  if (state.picked.has(word.text)) state.picked.delete(word.text);
-  else state.picked.add(word.text);
-  state.focus = word;
-};
+  const frame = async (ms) => {
+    draw();
+    await G.sleep(ms);
+  };
 
-const match = () => {
-  if (!canMatch()) return;
-  const picked = [...state.picked];
-  const best = G.bestMatch(state.entries, picked);
-  state.hitSet = new Set(best.hits);
-  state.match = { title: best.entry.doc.title, hits: best.hits, total: picked.length, place: placeOf(best.entry.doc) };
-};
+  const crank = async () => {
+    const turns = still ? 1 : G.SPOKES.length;
+    for (let i = 0; i < turns; i += 1) {
+      state.spoke += 1;
+      state.dome = G.shuffleDome();
+      if (!still) await frame(G.FRAME_MS.crank);
+    }
+  };
 
-const empty = () => {
-  if (!canEmpty()) return;
-  state.words = [];
-  state.picked.clear();
-  state.focus = null;
-  state.eggs = 0;
-  state.note = '';
-  clearMatch();
-  state.tray?.clear();
-};
+  // The capsule arcs over from the chute, cracks open, and one shard flies to
+  // each of its words.
+  const fly = async (landing, words) => {
+    const { layout } = state.tray;
+    const target = G.burstPoint(layout, landing, words);
+    const glyph = G.randomCapsule();
+    for (const { x, y } of G.flightPath(layout, target.x, target.y)) {
+      state.capsule = { glyph, x, y };
+      await frame(G.FRAME_MS.flight);
+    }
+    for (const crack of G.crackFrames(layout, target.x, target.y)) {
+      state.capsule = crack;
+      await frame(G.FRAME_MS.burst);
+    }
+    state.capsule = null;
+    for (const shards of G.shardFrames(layout, target.x, target.y, words)) {
+      state.shards = shards;
+      await frame(G.FRAME_MS.shard);
+    }
+    state.shards = [];
+  };
 
-// Dispensing ----------------------------------------------------------------------------------
-
-const frame = async (ms) => {
-  draw();
-  await G.sleep(ms);
-};
-
-const crank = async () => {
-  const turns = still ? 1 : G.SPOKES.length;
-  for (let i = 0; i < turns; i += 1) {
-    state.spoke += 1;
-    state.dome = G.shuffleDome();
-    if (!still) await frame(G.FRAME_MS.crank);
-  }
-};
-
-// The capsule arcs over from the chute, cracks open, and one shard flies to
-// each of its words.
-const fly = async (landing, words) => {
-  const { layout } = state.tray;
-  const target = G.burstPoint(layout, landing, words);
-  const glyph = G.randomCapsule();
-  for (const { x, y } of G.flightPath(layout, target.x, target.y)) {
-    state.capsule = { glyph, x, y };
-    await frame(G.FRAME_MS.flight);
-  }
-  for (const crack of G.crackFrames(layout, target.x, target.y)) {
-    state.capsule = crack;
-    await frame(G.FRAME_MS.burst);
-  }
-  state.capsule = null;
-  for (const shards of G.shardFrames(layout, target.x, target.y, words)) {
-    state.shards = shards;
-    await frame(G.FRAME_MS.shard);
-  }
-  state.shards = [];
-};
-
-// One capsule: its words land around one spot in the tray. Returns null,
-// without turning the crank, when none of them fit.
-const dispenseEgg = async () => {
-  const { words, landing } = state.tray.drop(state.entries, new Set(state.words.map((w) => w.text)));
-  if (!words.length) return null;
-  words.forEach((word) => {
-    word.landed = false;
-    word.fresh = false;
-  });
-  state.words.push(...words);
-
-  await crank();
-  if (!still) await fly(landing, words);
-  words.forEach((word) => {
-    word.landed = true;
-    word.fresh = true;
-  });
-  if (!state.focus) state.focus = words[0];
-  setTimeout(() => {
+  // One capsule: its words land around one spot in the tray. Returns null,
+  // without turning the crank, when none of them fit.
+  const dispenseEgg = async () => {
+    const { words, landing } = state.tray.drop(state.entries, new Set(state.words.map((w) => w.text)));
+    if (!words.length) return null;
     words.forEach((word) => {
+      word.landed = false;
       word.fresh = false;
     });
-    draw();
-  }, 900);
-  return words;
-};
+    state.words.push(...words);
 
-const dispense = async () => {
-  state.dispensing = true;
-  let note = '';
-  try {
-    note = await G.drainQueue(state, dispenseEgg);
-  } finally {
-    state.dispensing = false;
-    state.note = note;
-    draw();
-  }
-};
+    await crank();
+    if (!still) await fly(landing, words);
+    words.forEach((word) => {
+      word.landed = true;
+      word.fresh = true;
+    });
+    if (!state.focus) state.focus = words[0];
+    setTimeout(() => {
+      words.forEach((word) => {
+        word.fresh = false;
+      });
+      draw();
+    }, 900);
+    return words;
+  };
 
-const turn = () => {
-  if (!canTurn()) return;
-  clearMatch();
-  state.note = '';
-  state.queued += 1;
-  if (!state.dispensing) dispense();
-};
-
-// Input ---------------------------------------------------------------------------------------
-
-const quit = (code = 0, message = '') => {
-  process.stdout.write('\x1b[?1000l\x1b[?1006l\x1b[0m\x1b[?25h\x1b[?1049l');
-  if (process.stdin.isTTY) process.stdin.setRawMode(false);
-  if (message) console.error(message);
-  process.exit(code);
-};
-
-const click = (mx, my) => {
-  const button = state.buttons.find((b) => b.y === my && mx >= b.x0 && mx <= b.x1);
-  if (button) {
-    ({ turn, match, empty })[button.action]();
-    return;
-  }
-  const o = origin();
-  const x = mx - o.x;
-  const y = my - o.y;
-  const word = landed().find((w) => w.y === y && x >= w.x && x < w.x + w.width);
-  if (word) {
-    toggleWord(word);
-    return;
-  }
-  const mxl = x - state.tray.layout.machineX;
-  if (y >= 0 && y < G.ART_H && mxl >= 0 && mxl < G.ART_W && G.ART[y][mxl] !== ' ') turn();
-};
-
-const KEYS = {
-  t: turn,
-  m: match,
-  e: empty,
-  ' ': () => toggleWord(state.focus),
-  '\r': () => toggleWord(state.focus),
-  h: () => moveFocus('left'),
-  l: () => moveFocus('right'),
-  k: () => moveFocus('up'),
-  j: () => moveFocus('down'),
-};
-const ARROWS = { A: 'up', B: 'down', C: 'right', D: 'left' };
-
-const onInput = (data) => {
-  let s = data.toString('utf8');
-  while (s.length) {
-    let m;
-    if ((m = /^\x1b\[<(\d+);(\d+);(\d+)([Mm])/.exec(s))) {
-      const button = Number(m[1]);
-      if (m[4] === 'M' && button === 0) click(Number(m[2]) - 1, Number(m[3]) - 1);
-    } else if ((m = /^\x1b[[O]([ABCD])/.exec(s))) {
-      moveFocus(ARROWS[m[1]]);
-    } else if ((m = /^\x1b\[[\d;]*[~A-Za-z]/.exec(s))) {
-      // Another key's escape sequence: ignored.
-    } else {
-      m = [s[0]];
-      const key = s[0];
-      if (key === 'q' || key === 'Q' || key === '\x03' || (key === '\x1b' && s.length === 1)) quit();
-      KEYS[key.toLowerCase()]?.();
+  const dispense = async () => {
+    state.dispensing = true;
+    let note = '';
+    try {
+      note = await G.drainQueue(state, dispenseEgg);
+    } finally {
+      state.dispensing = false;
+      state.note = note;
+      draw();
     }
-    s = s.slice(m[0].length);
-  }
+  };
+
+  const turn = () => {
+    if (!canTurn()) return;
+    clearMatch();
+    state.note = '';
+    state.queued += 1;
+    if (!state.dispensing) dispense();
+  };
+
+  // Input ---------------------------------------------------------------------------------------
+
+  const quit = (code = 0, message = '') => {
+    process.stdout.write('\x1b[?1000l\x1b[?1006l\x1b[0m\x1b[?25h\x1b[?1049l');
+    if (process.stdin.isTTY) process.stdin.setRawMode(false);
+    if (message) console.error(message);
+    process.exit(code);
+  };
+
+  const click = (mx, my) => {
+    const button = state.buttons.find((b) => b.y === my && mx >= b.x0 && mx <= b.x1);
+    if (button) {
+      ({ turn, match, empty })[button.action]();
+      return;
+    }
+    const o = origin();
+    const x = mx - o.x;
+    const y = my - o.y;
+    const word = landed().find((w) => w.y === y && x >= w.x && x < w.x + w.width);
+    if (word) {
+      toggleWord(word);
+      return;
+    }
+    const mxl = x - state.tray.layout.machineX;
+    if (y >= 0 && y < G.ART_H && mxl >= 0 && mxl < G.ART_W && G.ART[y][mxl] !== ' ') turn();
+  };
+
+  const KEYS = {
+    t: turn,
+    m: match,
+    e: empty,
+    ' ': () => toggleWord(state.focus),
+    '\r': () => toggleWord(state.focus),
+    h: () => moveFocus('left'),
+    l: () => moveFocus('right'),
+    k: () => moveFocus('up'),
+    j: () => moveFocus('down'),
+  };
+  const ARROWS = { A: 'up', B: 'down', C: 'right', D: 'left' };
+
+  const onInput = (data) => {
+    let s = data.toString('utf8');
+    while (s.length) {
+      let m;
+      if ((m = /^\x1b\[<(\d+);(\d+);(\d+)([Mm])/.exec(s))) {
+        const button = Number(m[1]);
+        if (m[4] === 'M' && button === 0) click(Number(m[2]) - 1, Number(m[3]) - 1);
+      } else if ((m = /^\x1b[[O]([ABCD])/.exec(s))) {
+        moveFocus(ARROWS[m[1]]);
+      } else if ((m = /^\x1b\[[\d;]*[~A-Za-z]/.exec(s))) {
+        // Another key's escape sequence: ignored.
+      } else {
+        m = [s[0]];
+        const key = s[0];
+        if (key === 'q' || key === 'Q' || key === '\x03' || (key === '\x1b' && s.length === 1)) quit();
+        KEYS[key.toLowerCase()]?.();
+      }
+      s = s.slice(m[0].length);
+    }
+    draw();
+  };
+
+  // Start.
+  process.on('uncaughtException', (error) => quit(1, `gachapon.mjs: ${error.message}`));
+  process.on('SIGTERM', () => quit());
+  process.stdout.write('\x1b[?1049h\x1b[?25l\x1b[?1000h\x1b[?1006h\x1b[2J');
+  process.stdin.setRawMode(true);
+  process.stdin.on('data', onInput);
+  process.stdout.on('resize', () => {
+    draw();
+  });
+
   draw();
+  loadEntries()
+    .then((entries) => {
+      state.entries = entries;
+      state.note = entries.length ? '' : 'the machine is empty';
+    })
+    .catch((error) => {
+      state.entries = [];
+      state.note = `could not read ${siteIsUrl ? new URL(siteBase).host : siteBase}: ${clean(error.message)}`;
+    })
+    .finally(draw);
 };
 
 // Plain mode ------------------------------------------------------------------------------------
@@ -1197,6 +1224,7 @@ const onInput = (data) => {
 // nothing is redrawn, and words are picked by number or by typing them.
 
 const runPlain = async () => {
+  const state = { entries: [], words: [], picked: new Set(), eggs: 0 }; // words: [{ text }]
   const say = (line = '') => process.stdout.write(`${line}\n`);
   const need = () => G.minPicks(state.eggs);
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -1255,7 +1283,6 @@ const runPlain = async () => {
         say(`That was the last capsule of this round. Match, or type empty to start over.`);
         return;
       }
-      clearMatch();
       const words = G.sampleWords(state.entries, G.WORDS_PER_EGG, new Set(state.words.map((w) => w.text))).map((text) => ({ text }));
       if (!words.length) {
         say('No new words came out. Type empty to start over.');
@@ -1270,13 +1297,11 @@ const runPlain = async () => {
     pick(args) {
       if (!args.length) return say('Pick which? For example: pick 2 5');
       resolveWords(args).forEach((w) => state.picked.add(w.text));
-      clearMatch();
       say(pickedLine());
     },
     unpick(args) {
       if (!args.length) return say('Unpick which? For example: unpick 2');
       resolveWords(args).forEach((w) => state.picked.delete(w.text));
-      clearMatch();
       say(pickedLine());
     },
     look() {
@@ -1287,9 +1312,10 @@ const runPlain = async () => {
     match() {
       if (!state.eggs) return say('Turn the crank first.');
       if (state.picked.size < need()) return say(`Pick at least ${plural(need(), 'word')} first; you have ${state.picked.size}.`);
-      match();
-      const m = state.match;
-      const missed = [...state.picked].filter((w) => !state.hitSet.has(w));
+      const picked = [...state.picked];
+      const best = G.bestMatch(state.entries, picked);
+      const m = { title: best.entry.doc.title, hits: best.hits, total: picked.length, place: placeOf(best.entry.doc) };
+      const missed = picked.filter((w) => !best.hits.includes(w));
       say(`Best match: ${m.title}. ${m.hits.length} of ${m.total} picked words are in it${m.hits.length ? `: ${m.hits.join(', ')}` : ''}.`);
       if (missed.length) say(`Not in it: ${missed.join(', ')}.`);
       say(`Read it: ${m.place}`);
@@ -1298,7 +1324,6 @@ const runPlain = async () => {
       state.words = [];
       state.picked.clear();
       state.eggs = 0;
-      clearMatch();
       say('Tray emptied. Type turn.');
     },
     help() {
@@ -1331,27 +1356,5 @@ const runPlain = async () => {
 
 // Start -----------------------------------------------------------------------------------------
 
-if (plain) {
-  runPlain();
-} else {
-  process.on('uncaughtException', (error) => quit(1, `gachapon.mjs: ${error.message}`));
-  process.on('SIGTERM', () => quit());
-  process.stdout.write('\x1b[?1049h\x1b[?25l\x1b[?1000h\x1b[?1006h\x1b[2J');
-  process.stdin.setRawMode(true);
-  process.stdin.on('data', onInput);
-  process.stdout.on('resize', () => {
-    draw();
-  });
-
-  draw();
-  loadEntries()
-    .then((entries) => {
-      state.entries = entries;
-      state.note = entries.length ? '' : 'the machine is empty';
-    })
-    .catch((error) => {
-      state.entries = [];
-      state.note = `could not read ${siteIsUrl ? new URL(siteBase).host : siteBase}: ${clean(error.message)}`;
-    })
-    .finally(draw);
-}
+if (plain) runPlain();
+else runScreen();
