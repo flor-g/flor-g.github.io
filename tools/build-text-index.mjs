@@ -6,13 +6,17 @@
 //   index.html    the résumé, and the Research, Thoughts and Projects lists
 //                 written into the page, so they show without JavaScript
 //                 (lynx, w3m, curl)
+//   papers.html, projects.html, writings.html
+//                 from tools/templates/document-page.html
+//   every page    ?v= versions and an import map, from the files' contents
 //   gachapon.mjs  shared.js and gachapon-engine.js copied in, so the terminal
 //                 game is one file
 //
 // Usage: node tools/build-text-index.mjs [--check]
 //   --check  writes nothing, and exits 1 if any of those files is out of date.
 // Run it after changing papers-data.js, resume-data.js, the intro or footer
-// in index.html, shared.js or gachapon-engine.js.
+// in index.html, a template, or any .js or .css file the pages load.
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -378,6 +382,58 @@ indexHtml = fillList(indexHtml, 'papers-slots', research);
 indexHtml = fillList(indexHtml, 'writings-slots', thoughts);
 indexHtml = fillList(indexHtml, 'projects-slots', projects);
 
+// The Research, Projects and Thoughts pages, from one template ----------------------------
+
+const DOCUMENT_PAGES = [
+  { file: 'papers.html', title: 'Research', page: 'papers-page', documents: 'papersDocuments', items: 'papers', viewer: 'Paper viewer' },
+  { file: 'projects.html', title: 'Projects', page: 'projects-page', documents: 'projectDocuments', items: 'projects', viewer: 'Project viewer' },
+  // The Thoughts page also shows the drawings.
+  { file: 'writings.html', title: 'Thoughts', page: 'writings-page', documents: 'casualWritingDocuments', items: 'thoughts', viewer: 'Thoughts viewer', gallery: true },
+];
+const documentPage = (page) =>
+  read('tools/templates/document-page.html').replace(/\{\{(\w+)\}\}/g, (_, key) => {
+    if (key === 'generated') return 'Written by tools/build-text-index.mjs from tools/templates/document-page.html; edit that file.';
+    if (key === 'gallery') return page.gallery ? `${read('tools/templates/gallery.html')}\n` : '';
+    if (!(key in page)) throw new Error(`document-page.html: no value for {{${key}}}`);
+    return page[key];
+  });
+
+// Versions ----------------------------------------------------------------------------------
+
+// Each page asks for styles.css and site.js with ?v= and a hash of the file,
+// and an import map gives every module that site.js can reach its own hash, so
+// a browser fetches a file again exactly when it has changed.
+const hashOf = (name) => createHash('sha256').update(read(name)).digest('hex').slice(0, 10);
+const modulesFrom = (entry) => {
+  const seen = new Set();
+  const visit = (name) => {
+    if (seen.has(name)) return;
+    seen.add(name);
+    for (const m of read(name).matchAll(/(?:\bfrom|\bimport\()\s*'\.\/([\w-]+\.js)'/g)) visit(m[1]);
+  };
+  visit(entry);
+  seen.delete(entry);
+  return [...seen].sort();
+};
+const MODULES = modulesFrom('site.js');
+const importMap = (indent) =>
+  [
+    `${indent}<script type="importmap">`,
+    `${indent}  {`,
+    `${indent}    "imports": {`,
+    ...MODULES.map((name, i) => `${indent}      "./${name}": "./${name}?v=${hashOf(name)}"${i < MODULES.length - 1 ? ',' : ''}`),
+    `${indent}    }`,
+    `${indent}  }`,
+    `${indent}</script>`,
+  ].join('\n');
+const stamp = (name, source) => {
+  let out = source.replace(/(src|href)="(styles\.css|site\.js)(?:\?v=\w+)?"/g, (_, attr, file) => `${attr}="${file}?v=${hashOf(file)}"`);
+  out = out.replace(/\n *<script type="importmap">[\s\S]*?<\/script>/, '');
+  const entry = /\n( *)<script type="module" src="site\.js/.exec(out);
+  if (!entry) throw new Error(`${name}: cannot find <script type="module" src="site.js">`);
+  return `${out.slice(0, entry.index)}\n${importMap(entry[1])}${out.slice(entry.index)}`;
+};
+
 // shared.js and gachapon-engine.js, copied into gachapon.mjs ----------------------------------
 
 // Each module becomes a function returning what it exports; an import from
@@ -408,7 +464,9 @@ const gachaponMjs = terminal.replace(ENGINE, () => engine);
 const outputs = [
   ['index.txt', indexTxt],
   ['index.json', indexJson],
-  ['index.html', indexHtml],
+  ['index.html', stamp('index.html', indexHtml)],
+  ...DOCUMENT_PAGES.map((page) => [page.file, stamp(page.file, documentPage(page))]),
+  ['reader.html', stamp('reader.html', read('reader.html'))],
   ['gachapon.mjs', gachaponMjs],
 ];
 

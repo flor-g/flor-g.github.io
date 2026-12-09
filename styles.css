@@ -377,21 +377,16 @@ h2 {
   white-space: pre;
 }
 
-.ascii-rule::before,
-.ascii-rule::after {
-  content: "+" / "";
-  flex: none;
-}
-
-.ascii-rule i {
+/* "+", then dashes clipped to the box's width, then "+". */
+.ascii-rule::before {
+  content: "+" var(--dashes) / "";
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-style: normal;
 }
-
-.ascii-rule i::before {
-  content: var(--dashes) / "";
+.ascii-rule::after {
+  content: "+" / "";
+  flex: none;
 }
 
 .ascii-box-body {
@@ -679,7 +674,7 @@ h2 {
 
 /* Only the closing "+"; the text itself opens the rule with "+-". */
 .footer-rule::before {
-  content: none;
+  content: var(--dashes) / "";
 }
 
 .home-page footer p::before {

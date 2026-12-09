@@ -184,7 +184,7 @@ const el = (tag, props = {}, ...children) => {
 };
 
 // The dashed line drawn above and below every ASCII box.
-const asciiRule = () => el('div', { className: 'ascii-rule', decorative: true }, el('i'));
+const asciiRule = () => el('div', { className: 'ascii-rule', decorative: true });
 
 // A button that shows and hides something: keeps aria-expanded and the
 // panel's `hidden` in step, and toggles on click. `apply(open)` replaces the

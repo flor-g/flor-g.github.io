@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+<!-- Written by tools/build-text-index.mjs from tools/templates/document-page.html; edit that file. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Research</title>
-    <link rel="stylesheet" href="styles.css?v=20261227" />
+    <link rel="stylesheet" href="styles.css?v=d95c25b0f5" />
   </head>
   <body class="document-page papers-page" data-documents-key="papersDocuments">
     <div class="doc-layout">
@@ -30,7 +31,7 @@
         <p class="doc-ink" aria-hidden="true">|</p>
 
         <div class="ascii-box viewer-box">
-          <div class="ascii-rule" aria-hidden="true"><i></i></div>
+          <div class="ascii-rule" aria-hidden="true"></div>
           <div class="ascii-box-body">
             <iframe
               id="document-viewer"
@@ -40,11 +41,29 @@
               allow="fullscreen"
             ></iframe>
           </div>
-          <div class="ascii-rule" aria-hidden="true"><i></i></div>
+          <div class="ascii-rule" aria-hidden="true"></div>
         </div>
       </main>
     </div>
 
-    <script type="module" src="site.js?v=20261231"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "./contents.js": "./contents.js?v=28a5046eed",
+          "./document-page.js": "./document-page.js?v=b186bc4bed",
+          "./gachapon-engine.js": "./gachapon-engine.js?v=0f1d4930c5",
+          "./gachapon.js": "./gachapon.js?v=d0d5b0f457",
+          "./gallery.js": "./gallery.js?v=e9ceb2f855",
+          "./home.js": "./home.js?v=2a4f869ae8",
+          "./markdown.js": "./markdown.js?v=33d65d2708",
+          "./papers-data.js": "./papers-data.js?v=4a0dc764c9",
+          "./reader-messages.js": "./reader-messages.js?v=362f51548b",
+          "./reader.js": "./reader.js?v=afe0a11e0f",
+          "./resume.js": "./resume.js?v=b4bad7956f",
+          "./shared.js": "./shared.js?v=892ef011da"
+        }
+      }
+    </script>
+    <script type="module" src="site.js?v=b182d964e7"></script>
   </body>
 </html>

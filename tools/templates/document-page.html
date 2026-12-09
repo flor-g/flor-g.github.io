@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- {{generated}} -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="document-page {{page}}" data-documents-key="{{documents}}">
+    <div class="doc-layout">
+      <nav class="folder" aria-label="{{title}}" data-open="false">
+        <h1 class="folder-path">
+          <a class="parent-link" href="index.html" title="Back to the homepage"><span aria-hidden="true">..</span><span class="sr-only">Back to the homepage</span></a><span aria-hidden="true">/</span><span class="folder-name">{{title}}</span><button class="folder-toggle" type="button" aria-expanded="false" aria-controls="document-list"><span class="caret" aria-hidden="true"></span><span class="sr-only">Show {{items}}</span></button>
+        </h1>
+        <ul class="folder-list" id="document-list"></ul>
+      </nav>
+
+      <main class="doc-main">
+        <p class="doc-root"><span class="doc-ink" aria-hidden="true">. </span><span id="document-modified">#Last updated: --/--/----</span></p>
+
+        <section class="doc-contents" id="document-contents" aria-label="Contents" hidden>
+          <h2 class="contents-row">
+            <span class="doc-ink" aria-hidden="true">\--</span><button class="contents-toggle" type="button" aria-expanded="false" aria-controls="contents-list">Contents<span class="caret" aria-hidden="true"></span></button>
+          </h2>
+          <div class="contents-body">
+            <ul class="contents-list" id="contents-list" hidden></ul>
+          </div>
+        </section>
+
+        <p class="doc-ink" aria-hidden="true">|</p>
+
+        <div class="ascii-box viewer-box">
+          <div class="ascii-rule" aria-hidden="true"></div>
+          <div class="ascii-box-body">
+            <iframe
+              id="document-viewer"
+              class="document-viewer"
+              title="{{viewer}}"
+              src="about:blank"
+              allow="fullscreen"
+            ></iframe>
+          </div>
+          <div class="ascii-rule" aria-hidden="true"></div>
+        </div>
+      </main>
+    </div>
+
+{{gallery}}    <script type="module" src="site.js"></script>
+  </body>
+</html>
