@@ -3,6 +3,7 @@
 // to that page instead of showing its own Contents.
 import { isLocalMarkdownPath, escapeHtml, el, markChinese } from './shared.js';
 import { renderMarkdown } from './markdown.js';
+import { sendHeadings, onScroll } from './reader-messages.js';
 
 export const initReaderPage = async () => {
   const content = document.getElementById('reader-content');
@@ -67,30 +68,11 @@ export const initReaderPage = async () => {
       return copy.textContent.replace(/\s+/g, ' ').trim();
     };
 
-    window.parent.postMessage(
-      {
-        type: 'reader-headings',
-        src,
-        headings: headings.slice(1).map((heading) => ({
-          level: heading.level,
-          id: heading.id,
-          text: headingText(heading.id),
-        })),
-      },
-      window.location.origin
+    sendHeadings(
+      src,
+      headings.slice(1).map((heading) => ({ level: heading.level, id: heading.id, text: headingText(heading.id) }))
     );
-
-    window.addEventListener('message', (event) => {
-      if (
-        event.source !== window.parent ||
-        event.origin !== window.location.origin ||
-        event.data?.type !== 'reader-scroll' ||
-        typeof event.data.id !== 'string'
-      ) {
-        return;
-      }
-      document.getElementById(event.data.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    onScroll((id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
   // Contents: top-level and second-level headings, skipping the title itself.

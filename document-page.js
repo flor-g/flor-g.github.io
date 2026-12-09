@@ -3,6 +3,7 @@
 // the Contents panel.
 import { sortByModified, formatShortDate, embedSrc, repoLinkHtml, el, asciiRule, disclosure } from './shared.js';
 import { createContents } from './contents.js';
+import { sendScroll, onHeadings } from './reader-messages.js';
 
 // A GitHub icon beside a menu entry, linking to the entry's code.
 const appendRepoLink = (item, doc) => {
@@ -79,9 +80,7 @@ export const initDocumentPage = ({ documents, viewerId, listId, urlParam = 'doc'
     }
   };
 
-  const scrollViewerTo = (id) => {
-    viewer.contentWindow?.postMessage({ type: 'reader-scroll', id }, window.location.origin);
-  };
+  const scrollViewerTo = (id) => sendScroll(viewer, id);
 
   const buildViewerBox = (src, title) => {
     const frame = el('iframe', { className: 'document-viewer', title, allow: 'fullscreen', src });
@@ -90,18 +89,12 @@ export const initDocumentPage = ({ documents, viewerId, listId, urlParam = 'doc'
   };
 
   // reader.html reports its headings once a Markdown document has rendered.
-  window.addEventListener('message', (event) => {
-    if (
-      event.source !== viewer.contentWindow ||
-      event.origin !== window.location.origin ||
-      event.data?.type !== 'reader-headings' ||
-      !activeDoc ||
-      event.data.src !== activeDoc.src
-    ) {
-      return;
+  onHeadings(
+    () => viewer,
+    (src, headings) => {
+      if (activeDoc && src === activeDoc.src) contents.showHeadings(headings, scrollViewerTo);
     }
-    contents.showHeadings(event.data.headings, scrollViewerTo);
-  });
+  );
 
   const updateUrl = (docId, hasEmbed) => {
     if (!window.history || typeof window.history.replaceState !== 'function') {
