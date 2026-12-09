@@ -1,9 +1,54 @@
 // reader.html: renders one Markdown file of the site, with its math and
-// Contents. Inside a Research / Thoughts / Projects page it hands its headings
-// to that page instead of showing its own Contents.
+// table of contents. Inside a Research / Thoughts / Projects page it hands its
+// headings to that page instead of showing its own table of contents.
 import { isLocalMarkdownPath, escapeHtml, el, markChinese } from './shared.js';
 import { renderMarkdown } from './markdown.js';
 import { sendHeadings, onScroll } from './reader-messages.js';
+
+const motion = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
+// Undoes one pending scrollToHeading's corrections when the reader scrolls
+// by hand or chooses another heading.
+let stopCorrecting = () => {};
+
+// Scrolls this frame (only this frame: the page beside it scrolls itself) so
+// that `target` is at the top. Figures above the target load lazily and would
+// push it down when they arrive, which Safari does not compensate for, so they
+// are asked for now and the position is set again as each one loads.
+const scrollToHeading = (content, target) => {
+  stopCorrecting();
+  if (!target) {
+    return;
+  }
+  const topOf = () =>
+    target.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+  window.scrollTo({ top: topOf(), behavior: motion() });
+
+  const pending = [...content.querySelectorAll('img')].filter(
+    (img) => !img.complete && img.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING
+  );
+  if (!pending.length) {
+    return;
+  }
+  const correct = () => window.scrollTo({ top: topOf(), behavior: 'auto' });
+  const byHand = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+  const timer = setTimeout(() => stopCorrecting(), 10000);
+  stopCorrecting = () => {
+    clearTimeout(timer);
+    pending.forEach((img) => {
+      img.removeEventListener('load', correct);
+      img.removeEventListener('error', correct);
+    });
+    byHand.forEach((type) => window.removeEventListener(type, stopCorrecting));
+    stopCorrecting = () => {};
+  };
+  pending.forEach((img) => {
+    img.addEventListener('load', correct);
+    img.addEventListener('error', correct);
+    img.loading = 'eager';
+  });
+  byHand.forEach((type) => window.addEventListener(type, stopCorrecting, { passive: true }));
+};
 
 export const initReaderPage = async () => {
   const content = document.getElementById('reader-content');
@@ -54,7 +99,7 @@ export const initReaderPage = async () => {
     document.title = title.textContent;
   }
 
-  // Inside a Papers/Thoughts page, the page draws the Contents tree beside
+  // Inside a Papers/Thoughts page, the page draws the table of contents beside
   // this frame, so hand it the headings (title excluded) instead.
   const embedded = window.parent !== window;
   if (embedded) {
@@ -72,10 +117,10 @@ export const initReaderPage = async () => {
       src,
       headings.slice(1).map((heading) => ({ level: heading.level, id: heading.id, text: headingText(heading.id) }))
     );
-    onScroll((id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    onScroll((id) => scrollToHeading(content, document.getElementById(id)));
   }
 
-  // Contents: top-level and second-level headings, skipping the title itself.
+  // Table of contents: top-level and second-level headings, skipping the title itself.
   const tocEntries = headings.filter((heading, index) => index > 0 && heading.level <= 2);
   if (!embedded && tocNav && tocList && tocEntries.length) {
     tocList.innerHTML = tocEntries

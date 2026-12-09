@@ -62,6 +62,11 @@ const sortByModified = (documents) =>
     })
     .map(({ doc }) => doc);
 
+// The order a menu lists the documents of data/papers-data.js's list `key` in:
+// as written for the lists named in `listedAsWritten`, otherwise newest first.
+const menuOrder = (documents, key, listedAsWritten = []) =>
+  listedAsWritten.includes(key) ? [...documents] : sortByModified(documents);
+
 // "2026-11-09" -> "11/09/2026"; undated documents show `blank`.
 const formatShortDate = (iso, blank = '--/--/----') => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
@@ -229,6 +234,7 @@ const markChinese = (root) => {
   isLocalMarkdownPath,
   hasValidDocId,
   sortByModified,
+  menuOrder,
   formatShortDate,
   driveFileUrl,
   youtubeId,

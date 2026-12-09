@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import * as data from '../data/papers-data.js';
 import { resume } from '../data/resume-data.js';
 import {
-  sortByModified,
+  menuOrder,
   formatShortDate,
   readableFile,
   isGithubRepo,
@@ -43,8 +43,8 @@ const read = (name) => readFileSync(join(ROOT, name), 'utf8');
 
 // Entries ---------------------------------------------------------------------
 
-const entriesOf = (docs, page) =>
-  sortByModified((Array.isArray(docs) ? docs : []).filter((doc) => doc && doc.title)).map((doc) => {
+const entriesOf = (key, page) =>
+  menuOrder((Array.isArray(data[key]) ? data[key] : []).filter((doc) => doc && doc.title), key, data.listedAsWritten).map((doc) => {
     const parts = Array.isArray(doc.parts) && doc.parts.length ? doc.parts : [doc];
     const files = parts
       .map((part) => {
@@ -63,9 +63,9 @@ const entriesOf = (docs, page) =>
     return entry;
   });
 
-const research = entriesOf(data.papersDocuments, 'papers.html');
-const thoughts = entriesOf(data.casualWritingDocuments, 'writings.html');
-const projects = entriesOf(data.projectDocuments, 'projects.html');
+const research = entriesOf('papersDocuments', 'papers.html');
+const thoughts = entriesOf('casualWritingDocuments', 'writings.html');
+const projects = entriesOf('projectDocuments', 'projects.html');
 
 const sounds = (data.soundGalleryItems || [])
   .map((item) => {

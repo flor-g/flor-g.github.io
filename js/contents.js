@@ -1,4 +1,4 @@
-// The Contents panel of a Research / Thoughts / Projects page (#document-contents):
+// The table of contents panel of a Research / Thoughts / Projects page (#document-contents):
 // a document's headings, two levels deep, or the parts of a document in parts.
 import { el, disclosure, markChinese } from './shared.js';
 
@@ -33,8 +33,8 @@ export const createContents = () => {
     setOpen(false);
   };
 
-  // headings: [{ level, id, text }], from reader.html. Top sections are listed,
-  // each folding open to its subsections; choosing one calls onSelect(id).
+  // headings: [{ level, id, text }], from reader.html. Top sections are listed
+  // open, each folding open to its subsections; choosing one calls onSelect(id).
   const showHeadings = (headings, onSelect) => {
     clear();
     const entries = Array.isArray(headings) ? headings.filter(isHeading) : [];
@@ -71,6 +71,7 @@ export const createContents = () => {
     list.replaceChildren(...items);
     markChinese(list);
     panel.hidden = false;
+    setOpen(true);
   };
 
   // parts: [{ label, box }]. Listed open; each entry scrolls the page to that

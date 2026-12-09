@@ -1,15 +1,15 @@
 // Home page: the Research, Thoughts and Projects lists, the fold-out
 // sections, the résumé, the gachapon and Sounds I Made.
-import { hasValidDocId, sortByModified, leafHtml, disclosure } from './shared.js';
-import { papersDocuments, casualWritingDocuments, projectDocuments, soundGalleryItems } from '../data/papers-data.js';
+import { hasValidDocId, menuOrder, leafHtml, disclosure } from './shared.js';
+import * as data from '../data/papers-data.js';
 import { initResume } from './resume.js';
 import { initGallery } from './gallery.js';
 import { initGachapon } from './gachapon.js';
 
 export const initHomePage = () => {
   initResume();
-  const normalizeDocuments = (value) =>
-    Array.isArray(value) ? sortByModified(value.filter((doc) => doc && doc.title)) : [];
+  const normalizeDocuments = (key) =>
+    Array.isArray(data[key]) ? menuOrder(data[key].filter((doc) => doc && doc.title), key, data.listedAsWritten) : [];
 
   const populateSlots = (slotsElement, documents, options = {}) => {
     const { targetPage = null } = options;
@@ -49,19 +49,19 @@ export const initHomePage = () => {
 
   populateSlots(
     document.getElementById('papers-slots'),
-    normalizeDocuments(papersDocuments),
+    normalizeDocuments('papersDocuments'),
     { targetPage: 'papers.html' }
   );
 
   populateSlots(
     document.getElementById('writings-slots'),
-    normalizeDocuments(casualWritingDocuments),
+    normalizeDocuments('casualWritingDocuments'),
     { targetPage: 'writings.html' }
   );
 
   populateSlots(
     document.getElementById('projects-slots'),
-    normalizeDocuments(projectDocuments),
+    normalizeDocuments('projectDocuments'),
     { targetPage: 'projects.html' }
   );
 
@@ -83,7 +83,7 @@ export const initHomePage = () => {
   });
 
   initGallery({
-    galleryItems: soundGalleryItems,
+    galleryItems: data.soundGalleryItems,
     viewerId: 'sound-gallery-viewer',
     iframeId: 'sound-gallery-iframe',
     captionId: 'sound-gallery-caption',

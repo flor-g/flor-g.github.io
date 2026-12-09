@@ -3,8 +3,8 @@
 // window, on this site.
 //
 //   reader -> page   headings: { src, headings: [{ level, id, text }] }, once
-//                    the Markdown has rendered (the page lists them in Contents)
-//   page -> reader   scroll: { id }, when a Contents entry is chosen
+//                    the Markdown has rendered (the page lists them in its table of contents)
+//   page -> reader   scroll: { id }, when a table of contents entry is chosen
 
 const HEADINGS = 'reader-headings';
 const SCROLL = 'reader-scroll';

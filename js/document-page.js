@@ -1,7 +1,7 @@
 // Research, Thoughts and Projects pages: the folder menu of documents, the
 // viewer frame (one box per part for a document in parts), the date line and
-// the Contents panel.
-import { sortByModified, formatShortDate, embedSrc, repoLinkHtml, el, asciiRule, disclosure } from './shared.js';
+// the table of contents panel.
+import { formatShortDate, embedSrc, repoLinkHtml, el, asciiRule, disclosure } from './shared.js';
 import { createContents } from './contents.js';
 import { sendScroll, onHeadings } from './reader-messages.js';
 
@@ -34,9 +34,8 @@ const buildFolderItem = (doc) => {
 };
 
 export const initDocumentPage = ({ documents, viewerId, listId, urlParam = 'doc' }) => {
-  const filteredDocuments = Array.isArray(documents)
-    ? sortByModified(documents.filter((doc) => doc && doc.title && doc.id))
-    : [];
+  // `documents` come in menu order.
+  const filteredDocuments = Array.isArray(documents) ? documents.filter((doc) => doc && doc.title && doc.id) : [];
 
   const list = document.getElementById(listId);
   let viewer = document.getElementById(viewerId);
@@ -80,7 +79,14 @@ export const initDocumentPage = ({ documents, viewerId, listId, urlParam = 'doc'
     }
   };
 
-  const scrollViewerTo = (id) => sendScroll(viewer, id);
+  // The reader scrolls its own frame to the heading; the page brings the
+  // viewer into view. (One smooth scrollIntoView inside the frame would have
+  // to move both, which Safari does not do.)
+  const scrollViewerTo = (id) => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (viewer.closest('.viewer-box') || viewer).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    sendScroll(viewer, id);
+  };
 
   const buildViewerBox = (src, title) => {
     const frame = el('iframe', { className: 'document-viewer', title, allow: 'fullscreen', src });

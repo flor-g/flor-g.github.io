@@ -68,19 +68,6 @@
       ]
     },
     {
-      "title": "Review: The definite DP island in wh-questions and relative clauses",
-      "id": "1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg",
-      "page": "https://flor-g.github.io/papers.html?doc=1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg",
-      "shortTitle": "Review: The definite DP island",
-      "modified": "2026-03-02",
-      "files": [
-        {
-          "kind": "gdoc",
-          "url": "https://docs.google.com/document/d/1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg/view"
-        }
-      ]
-    },
-    {
       "title": "Does verb-preposition dependence modulate sluicing acceptability in English, and its implications?",
       "id": "1XJ74uSLC-F_iZ-gyMMiWRoaXrV18KZ3iRG-Fbo2jhG0",
       "page": "https://flor-g.github.io/papers.html?doc=1XJ74uSLC-F_iZ-gyMMiWRoaXrV18KZ3iRG-Fbo2jhG0",
@@ -93,6 +80,19 @@
         }
       ],
       "repo": "https://github.com/flor-g/VP-dependency-in-sluices"
+    },
+    {
+      "title": "Review: The definite DP island in wh-questions and relative clauses",
+      "id": "1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg",
+      "page": "https://flor-g.github.io/papers.html?doc=1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg",
+      "shortTitle": "Review: The definite DP island",
+      "modified": "2026-03-02",
+      "files": [
+        {
+          "kind": "gdoc",
+          "url": "https://docs.google.com/document/d/1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg/view"
+        }
+      ]
     },
     {
       "title": "Review: Words Jump-Start Vision: A Label Advantage in Object Recognition",

@@ -868,7 +868,7 @@ h2 {
   color: var(--emphasis);
 }
 
-/* Contents -------------------------------------------------------------- */
+/* Table of contents ---------------------------------------------------------- */
 
 .doc-contents[hidden],
 .contents-list[hidden],
@@ -899,7 +899,7 @@ h2 {
   color: var(--emphasis);
 }
 
-/* The trunk keeps running past Contents down to the viewer. */
+/* The trunk keeps running past the table of contents down to the viewer. */
 .contents-body {
   position: relative;
   padding-left: 3ch;

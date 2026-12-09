@@ -1,9 +1,19 @@
-// Research (papers.html). The menus sort these by `modified` (newest first); entries
-// without a date go last. `modified` is shown above the document, not in the menu.
-// `repo` (optional) is the paper's public code on GitHub; the menus show a
-// GitHub icon linking to it. `parts` (optional) puts several documents under one
-// entry, shown one under another in the viewer and listed in its Contents.
+// Research (papers.html). The menus list these in the order written here (see
+// `listedAsWritten` at the end). `modified` is shown above the document, not in
+// the menu. `repo` (optional) is the paper's public code on GitHub; the menus
+// show a GitHub icon linking to it. `parts` (optional) puts several documents
+// under one entry, shown one under another in the viewer and listed in its
+// table of contents.
 export const papersDocuments = [
+  {
+    title: "Undergrad Thesis (Draft 2): Scalar Resolution under Local Computation: A Free-Energy Predictive-Coding Model of Implicature and Gradable Adjectives",
+    shortTitle: "Undergrad thesis: Scalar resolution (Draft 2)",
+    id: "thesis-draft2",
+    type: "markdown",
+    src: "materials/thesis/draft2.md",
+    repo: "https://github.com/flor-g/pc_scalarResolution",
+    modified: "2026-11-30",
+  },
   {
     title: "Prosodic Focus in Speech Tokenization: Disentangling Prosody for Spoken Language Understanding (essay, draft 8)",
     shortTitle: "Prosodic focus in speech tokenization",
@@ -11,6 +21,15 @@ export const papersDocuments = [
     type: "markdown",
     src: "materials/papers/expressive-prosody.md",
     modified: "2026-11-09",
+  },
+  {
+    title: "Geometric or Rank-Based? Evaluating Alternative Distance Metrics and Layer Mixing Methods in Incremental Alternative Sampling for Psycholinguistic Data (with Natasha Luo)",
+    shortTitle: "Geometric or Rank-Based? Distance metrics in IAS",
+    id: "ias-distance-metrics",
+    type: "markdown",
+    src: "materials/papers/ias-distance-metrics.md",
+    repo: "https://github.com/flor-g/PLIN0072_project_IAS",
+    modified: "2026-05-27",
   },
   {
     title: "Ergativity in Mandarin (dis)appearance clauses (CULC20 slides and paper)",
@@ -38,24 +57,6 @@ export const papersDocuments = [
     type: "gdoc",
     repo: "https://github.com/flor-g/VP-dependency-in-sluices",
     modified: "2025-12-07",
-  },
-  {
-    title: "Undergrad Thesis (Draft 2): Scalar Resolution under Local Computation: A Free-Energy Predictive-Coding Model of Implicature and Gradable Adjectives",
-    shortTitle: "Undergrad thesis: Scalar resolution (Draft 2)",
-    id: "thesis-draft2",
-    type: "markdown",
-    src: "materials/thesis/draft2.md",
-    repo: "https://github.com/flor-g/pc_scalarResolution",
-    modified: "2026-11-30",
-  },
-  {
-    title: "Geometric or Rank-Based? Evaluating Alternative Distance Metrics and Layer Mixing Methods in Incremental Alternative Sampling for Psycholinguistic Data (with Natasha Luo)",
-    shortTitle: "Geometric or Rank-Based? Distance metrics in IAS",
-    id: "ias-distance-metrics",
-    type: "markdown",
-    src: "materials/papers/ias-distance-metrics.md",
-    repo: "https://github.com/flor-g/PLIN0072_project_IAS",
-    modified: "2026-05-27",
   },
   {
     title: "Review: The definite DP island in wh-questions and relative clauses",
@@ -214,3 +215,7 @@ export const soundGalleryItems = [
       "https://www.youtube-nocookie.com/embed/v2etCKVbJ3k?rel=0&modestbranding=1",
   },
 ];
+
+// Lists whose menus keep the order written above. The others list the newest
+// `modified` first, undated entries last.
+export const listedAsWritten = ['papersDocuments'];

@@ -1,6 +1,6 @@
 // Every page loads this module. It loads the module for the page (by the
 // body's class) and runs it. Each page module imports only what it uses.
-import { markChinese } from './shared.js';
+import { markChinese, menuOrder } from './shared.js';
 
 // Discourage copying text from the site. This is not real protection: the
 // files are public, and embedded Google Docs (other origins) are unaffected.
@@ -28,9 +28,10 @@ const start = async () => {
 
   if (classList.contains('document-page')) {
     const [{ initDocumentPage }, data] = await Promise.all([import('./document-page.js'), import('../data/papers-data.js')]);
-    const documents = dataset.documentsKey ? data[dataset.documentsKey] : undefined;
+    const key = dataset.documentsKey;
+    const documents = key && Array.isArray(data[key]) ? data[key] : [];
     initDocumentPage({
-      documents: Array.isArray(documents) ? documents : [],
+      documents: menuOrder(documents, key, data.listedAsWritten),
       viewerId: dataset.viewerId || 'document-viewer',
       listId: dataset.listId || 'document-list',
     });

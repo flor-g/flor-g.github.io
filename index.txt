@@ -47,15 +47,15 @@ https://flor-g.github.io/index.json
        - Paper: Ergativity in Mandarin (dis)appearance clauses
          gdoc  https://docs.google.com/document/d/1L1nAFS9wxpufbfw37Zks83JbdM_XBaGk6XVxG4SYO50/view
 
-     Review: The definite DP island in wh-questions and relative clauses
-     03/02/2026
-       gdoc  https://docs.google.com/document/d/1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg/view
-
      Does verb-preposition dependence modulate sluicing acceptability in
      English, and its implications?
      12/07/2025
        gdoc  https://docs.google.com/document/d/1XJ74uSLC-F_iZ-gyMMiWRoaXrV18KZ3iRG-Fbo2jhG0/view
        code  https://github.com/flor-g/VP-dependency-in-sluices
+
+     Review: The definite DP island in wh-questions and relative clauses
+     03/02/2026
+       gdoc  https://docs.google.com/document/d/1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg/view
 
      Review: Words Jump-Start Vision: A Label Advantage in Object Recognition
      11/06/2025
