@@ -61,7 +61,8 @@ button {
 :where(.document-page) button,
 .gacha-head,
 .gacha-word,
-.gacha-btn {
+.gacha-btn,
+.more-slots {
   padding: 0;
   border: 0;
   background: none;
@@ -306,18 +307,30 @@ h2 {
   text-decoration: none;
 }
 
-.leaf .branch::before {
+.leaf .branch::before,
+.more-slots .branch::before {
   content: "\\--" / "";
 }
 
+/* "..." in place of the Thoughts pieces after the gachapon, until chosen. */
+.more-slots {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr);
+  width: 100%;
+}
+
 .leaf:hover .branch::before,
-.leaf:focus-visible .branch::before {
+.leaf:focus-visible .branch::before,
+.more-slots:hover .branch::before,
+.more-slots:focus-visible .branch::before {
   content: "\\->" / "";
   color: var(--emphasis);
 }
 
 .leaf:hover .leaf-label,
-.leaf:focus-visible .leaf-label {
+.leaf:focus-visible .leaf-label,
+.more-slots:hover .leaf-label,
+.more-slots:focus-visible .leaf-label {
   color: var(--emphasis);
 }
 

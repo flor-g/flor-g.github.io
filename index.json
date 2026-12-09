@@ -199,6 +199,21 @@
   ],
   "projects": [
     {
+      "title": "flor-g.github.io: this website",
+      "id": "website",
+      "page": "https://flor-g.github.io/projects.html?doc=website",
+      "shortTitle": "This website",
+      "modified": "2026-12-08",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/projects/website.md",
+          "url": "https://flor-g.github.io/materials/projects/website.md"
+        }
+      ],
+      "repo": "https://github.com/flor-g/flor-g.github.io"
+    },
+    {
       "title": "coursework_sync: all my coursework in one place",
       "id": "coursework-sync",
       "page": "https://flor-g.github.io/projects.html?doc=coursework-sync",

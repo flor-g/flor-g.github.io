@@ -128,6 +128,15 @@ export const casualWritingDocuments = [
 // like a paper; `repo` adds the GitHub icon to its menu entry.
 export const projectDocuments = [
   {
+    title: "flor-g.github.io: this website",
+    shortTitle: "This website",
+    id: "website",
+    type: "markdown",
+    src: "materials/projects/website.md",
+    repo: "https://github.com/flor-g/flor-g.github.io",
+    modified: "2026-12-08",
+  },
+  {
     title: "coursework_sync: all my coursework in one place",
     shortTitle: "coursework_sync",
     id: "coursework-sync",

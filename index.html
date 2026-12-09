@@ -5,8 +5,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flora Gu</title>
-  <link rel="stylesheet" href="css/styles.css?v=3e68c484dd" />
+  <link rel="stylesheet" href="css/styles.css?v=dfeb717ef9" />
   <link rel="alternate" type="text/plain" href="index.txt" title="The whole site as plain text" />
+  <!-- Without JavaScript the section toggles do nothing, so show every list. -->
+  <noscript><style>.slots[hidden], .leaf-body[hidden] { display: block !important; }</style></noscript>
 </head>
 <body class="home-page">
 
@@ -50,10 +52,10 @@
 
     <section class="node" id="writings">
       <h2 class="node-row">
-        <span class="branch" aria-hidden="true">\---</span><button class="toggle-slots" type="button" aria-expanded="false" aria-controls="writings-slots"><span class="node-label">Thoughts</span><span class="leader" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></button>
+        <span class="branch" aria-hidden="true">\---</span><button class="toggle-slots" type="button" aria-expanded="true" aria-controls="writings-slots"><span class="node-label">Thoughts</span><span class="leader" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></button>
       </h2>
       <div class="node-body">
-        <ul class="slots" id="writings-slots" hidden>
+        <ul class="slots" id="writings-slots">
           <!-- Written by tools/build-text-index.mjs from data/papers-data.js -->
           <li><a class="leaf" href="materials/thoughts/language-reality.md"><span class="branch" aria-hidden="true"></span><span class="leaf-label">The Need for a Scale</span></a></li>
           <li><a class="leaf" href="materials/thoughts/autonomy.md"><span class="branch" aria-hidden="true"></span><span class="leaf-label">On the Nature of Disability</span></a></li>
@@ -73,6 +75,7 @@
       <div class="node-body">
         <ul class="slots" id="projects-slots" hidden>
           <!-- Written by tools/build-text-index.mjs from data/papers-data.js -->
+          <li class="has-repo"><a class="leaf" href="materials/projects/website.md" title="flor-g.github.io: this website"><span class="branch" aria-hidden="true"></span><span class="leaf-label">This website</span></a><a class="repo-link" href="https://github.com/flor-g/flor-g.github.io" target="_blank" rel="noopener noreferrer" title="Code on GitHub" aria-label="Code on GitHub: This website (opens in a new tab)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a></li>
           <li class="has-repo"><a class="leaf" href="materials/projects/coursework-sync.md" title="coursework_sync: all my coursework in one place"><span class="branch" aria-hidden="true"></span><span class="leaf-label">coursework_sync</span></a><a class="repo-link" href="https://github.com/flor-g/coursework_sync" target="_blank" rel="noopener noreferrer" title="Code on GitHub" aria-label="Code on GitHub: coursework_sync (opens in a new tab)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a></li>
           <li><a class="leaf" href="materials/projects/circustreams.md" title="Circustreams Studio: mending broken ceramics"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Circustreams Studio</span></a></li>
         </ul>
@@ -270,13 +273,13 @@ fff              *#%@##=.LL%L-/             *</pre>
   <script type="importmap">
     {
       "imports": {
-        "./data/papers-data.js": "./data/papers-data.js?v=63edbe582b",
+        "./data/papers-data.js": "./data/papers-data.js?v=127a422d3a",
         "./js/contents.js": "./js/contents.js?v=53e7b54598",
         "./js/document-page.js": "./js/document-page.js?v=0af735eea5",
         "./js/gachapon-engine.js": "./js/gachapon-engine.js?v=0f1d4930c5",
         "./js/gachapon.js": "./js/gachapon.js?v=6d76338103",
         "./js/gallery.js": "./js/gallery.js?v=e9ceb2f855",
-        "./js/home.js": "./js/home.js?v=d95b6641e2",
+        "./js/home.js": "./js/home.js?v=578cd0c558",
         "./js/markdown.js": "./js/markdown.js?v=33d65d2708",
         "./js/reader-messages.js": "./js/reader-messages.js?v=c958e15465",
         "./js/reader.js": "./js/reader.js?v=9f384b2316",

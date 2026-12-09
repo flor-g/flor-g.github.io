@@ -1,10 +1,38 @@
 // Home page: the Research, Thoughts and Projects lists, the fold-out
 // sections, the résumé, the gachapon and Sounds I Made.
-import { hasValidDocId, menuOrder, leafHtml, disclosure } from './shared.js';
+import { hasValidDocId, menuOrder, leafHtml, disclosure, el } from './shared.js';
 import * as data from '../data/papers-data.js';
 import { initResume } from './resume.js';
 import { initGallery } from './gallery.js';
 import { initGachapon } from './gachapon.js';
+
+// Thoughts opens on the gachapon; the pieces after it wait behind a "..." row,
+// which shows them when chosen.
+const foldAfterGachapon = (slots) => {
+  const pieces = slots ? [...slots.children].filter((item) => !item.classList.contains('gacha')) : [];
+  if (!pieces.length) {
+    return;
+  }
+  const more = el(
+    'button',
+    { className: 'more-slots', type: 'button', attrs: { 'aria-label': `Show ${pieces.length} more thoughts` } },
+    el('span', { className: 'branch', decorative: true }),
+    el('span', { className: 'leaf-label', text: '...' })
+  );
+  const row = el('li', {}, more);
+  pieces.forEach((item) => {
+    item.hidden = true;
+  });
+  // Last, so the tree's line stops at it.
+  slots.append(row);
+  more.addEventListener('click', () => {
+    pieces.forEach((item) => {
+      item.hidden = false;
+    });
+    row.remove();
+    pieces[0].querySelector('a, button')?.focus();
+  });
+};
 
 export const initHomePage = () => {
   initResume();
@@ -67,6 +95,7 @@ export const initHomePage = () => {
 
   // The gachapon goes at the top of the Thoughts list, so after it is filled.
   initGachapon();
+  foldAfterGachapon(document.getElementById('writings-slots'));
 
   document.querySelectorAll('.toggle-slots').forEach((button) => {
     const controlsId = button.getAttribute('aria-controls');

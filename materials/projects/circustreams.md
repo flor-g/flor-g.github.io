@@ -8,7 +8,7 @@ Website: [flor-g.github.io/circustreams](https://flor-g.github.io/circustreams/)
 
 ## Kintsugi: mending with lacquer
 
-Kintsugi, also called shitsugi, joins the broken pieces with urushi, a lacquer made from tree sap. The seams are then finished, often in gold.
+Kintsugi, also called shitsugi, joins the broken pieces with urushi mixtures. Urushi is a natural lacquer made from tree sap. The joined seams are then finished often in gold powder.
 
 ![Fitting the pieces of a broken cup and saucer back together.](circustreams/shitsugi_process.jpg)
 
