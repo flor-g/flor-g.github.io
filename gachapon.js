@@ -68,7 +68,8 @@ const buildDom = () => {
   return { item, stage, machine, floor, tray, capsule, probe, turnButton, matchButton, clearButton, count, result, status };
 };
 
-const init = () => {
+// Puts the machine at the top of the home page's Thoughts list.
+export const initGachapon = () => {
   const slots = document.getElementById('writings-slots');
   if (!slots) return;
 
@@ -352,5 +353,3 @@ const init = () => {
   });
   observer.observe(ui.stage);
 };
-
-document.addEventListener('DOMContentLoaded', init);
