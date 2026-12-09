@@ -30,707 +30,695 @@ import { createInterface } from 'node:readline';
 // engine:start
 // Copied from shared.js and gachapon-engine.js by tools/build-text-index.mjs.
 const SiteShared = (() => {
-  const module = { exports: {} };
-// Helpers shared by every part of the site: the pages (site.js, markdown.js
-// and gachapon.js read them as window.SiteShared), the build script (which
-// loads this file with require) and the terminal gachapon (gachapon.mjs gets a
-// copy of this file from tools/build-text-index.mjs). The DOM helpers at the
-// end are only called in the browser.
-(function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.SiteShared = factory();
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  // Paths and documents -----------------------------------------------------
+// Helpers shared by every part of the site: the pages' modules, the build
+// script, and the terminal gachapon (gachapon.mjs gets a copy of this file from
+// tools/build-text-index.mjs, so keep it free of imports). The DOM helpers at
+// the end are only called in the browser.
 
-  // A file on this site with the given extension, e.g. "materials/thesis/draft2.md":
-  // no absolute paths, no other sites, no "..".
-  const isLocalPath = (path, ext) =>
-    typeof path === 'string' && new RegExp(`^[\\w-]+(/[\\w.-]+)*\\.${ext}$`).test(path) && !path.includes('..');
-  const isLocalMarkdownPath = (path) => isLocalPath(path, 'md');
+// Paths and documents -----------------------------------------------------
 
-  const hasValidDocId = (id) => (id || id === 0) && !String(id).startsWith('REPLACE_WITH');
+// A file on this site with the given extension, e.g. "materials/thesis/draft2.md":
+// no absolute paths, no other sites, no "..".
+const isLocalPath = (path, ext) =>
+  typeof path === 'string' && new RegExp(`^[\\w-]+(/[\\w.-]+)*\\.${ext}$`).test(path) && !path.includes('..');
+const isLocalMarkdownPath = (path) => isLocalPath(path, 'md');
 
-  // `modified` is an ISO date ("2026-10-01"). Newest first; undated entries keep
-  // their original order after the dated ones.
-  const sortByModified = (documents) =>
-    documents
-      .map((doc, index) => ({ doc, index }))
-      .sort((a, b) => {
-        const da = a.doc.modified || '';
-        const db = b.doc.modified || '';
-        if (da !== db) {
-          if (!da) return 1;
-          if (!db) return -1;
-          return da < db ? 1 : -1;
-        }
-        return a.index - b.index;
-      })
-      .map(({ doc }) => doc);
+const hasValidDocId = (id) => (id || id === 0) && !String(id).startsWith('REPLACE_WITH');
 
-  // "2026-11-09" -> "11/09/2026"; undated documents show `blank`.
-  const formatShortDate = (iso, blank = '--/--/----') => {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-    return match ? `${match[2]}/${match[3]}/${match[1]}` : blank;
-  };
-
-  const GOOGLE_PATHS = { gdoc: 'document', gsheet: 'spreadsheets', gslide: 'presentation' };
-  const GOOGLE_MIME_PATHS = {
-    'application/vnd.google-apps.document': 'document',
-    'application/vnd.google-apps.spreadsheet': 'spreadsheets',
-    'application/vnd.google-apps.presentation': 'presentation',
-  };
-  // view: "preview" (embedded) or "view" (opened on its own).
-  const googleFileUrl = (path, id, view) => `https://docs.google.com/${path}/d/${encodeURIComponent(id)}/${view}`;
-  const driveFileUrl = (id, view) => `https://drive.google.com/file/d/${encodeURIComponent(id)}/${view}`;
-  const youtubeId = (embedUrl) => /\/embed\/([\w-]+)/.exec(embedUrl || '')?.[1] || null;
-  const isGithubRepo = (url) => typeof url === 'string' && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(url);
-
-  const typeOf = (doc) => (typeof doc?.type === 'string' ? doc.type.toLowerCase() : '');
-
-  // The address the site's viewer frame shows for a document (papers-data.js
-  // entry or part), or null.
-  const embedSrc = (doc) => {
-    if (!doc || !hasValidDocId(doc.id)) return null;
-    if (doc.embedUrl) return doc.embedUrl;
-    const type = typeOf(doc);
-    if (type === 'markdown') {
-      return isLocalMarkdownPath(doc.src) ? `reader.html?src=${encodeURIComponent(doc.src)}` : null;
-    }
-    // A PDF hosted on this site, shown in the browser's own PDF viewer.
-    if (type === 'pdf') return isLocalPath(doc.src, 'pdf') ? `${doc.src}#navpanes=0` : null;
-    const googlePath = GOOGLE_PATHS[type] || (doc.mimeType && GOOGLE_MIME_PATHS[doc.mimeType]);
-    if (googlePath) return googleFileUrl(googlePath, doc.id, 'preview');
-    const download = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(doc.id)}`;
-    return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(download)}`;
-  };
-
-  // Where a document can be read without the site's viewer pages:
-  // { kind: 'md' | 'pdf' | 'gdoc' | 'gsheet' | 'gslide' | 'web', path?, url? },
-  // `path` for files on this site. Null when there is nowhere.
-  const readableFile = (doc) => {
-    const type = typeOf(doc);
-    if (type === 'markdown' && isLocalMarkdownPath(doc.src)) return { kind: 'md', path: doc.src };
-    if (type === 'pdf' && isLocalPath(doc.src, 'pdf')) return { kind: 'pdf', path: doc.src };
-    if (GOOGLE_PATHS[type] && hasValidDocId(doc.id)) {
-      return { kind: type, url: googleFileUrl(GOOGLE_PATHS[type], doc.id, 'view') };
-    }
-    if (typeof doc?.url === 'string' && /^https?:/i.test(doc.url)) return { kind: 'web', url: doc.url };
-    return null;
-  };
-
-  // Text ----------------------------------------------------------------------
-
-  // Characters a terminal or the monospace grid draws two cells wide (CJK).
-  const WIDE_CHAR = /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/u;
-  const cellWidth = (text) => [...text].reduce((sum, c) => sum + (WIDE_CHAR.test(c) ? 2 : 1), 0);
-
-  const hasHan = (text) => /\p{Script=Han}/u.test(text);
-  const countHan = (text) => (String(text).match(/\p{Script=Han}/gu) || []).length;
-  // A run of Chinese, with the spaces and CJK punctuation inside it.
-  const HAN_RUN = /\p{Script=Han}(?:[\p{Script=Han}　-〿＀-￯\s]*\p{Script=Han})?/gu;
-
-  const escapeHtml = (value) =>
-    String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-  // Chinese in mostly-English text is marked lang="zh", so screen readers read
-  // it with a Chinese voice instead of spelling it out. For escaped text only
-  // (no tags).
-  const wrapChineseHtml = (escaped) => escaped.replace(HAN_RUN, (run) => `<span lang="zh">${run}</span>`);
-
-  // The home page's lists -----------------------------------------------------
-
-  const GITHUB_MARK_PATH =
-    'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z';
-  const NEW_TAB = ' target="_blank" rel="noopener noreferrer"';
-  const NEW_TAB_NOTE = '<span class="sr-only">(opens in a new tab)</span>';
-
-  // A GitHub icon linking to a document's code. It sits beside the menu entry
-  // rather than inside it, since a link cannot contain another link or button.
-  const repoLinkHtml = (repo, name) =>
-    isGithubRepo(repo)
-      ? `<a class="repo-link" href="${escapeHtml(repo)}"${NEW_TAB} title="Code on GitHub" aria-label="${escapeHtml(
-          `Code on GitHub: ${name} (opens in a new tab)`
-        )}"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${GITHUB_MARK_PATH}"></path></svg></a>`
-      : '';
-
-  // One entry of the home page's Research / Thoughts / Projects lists. site.js
-  // renders it with links to the viewer pages; the build script writes it into
-  // index.html with links to the files themselves.
-  const leafHtml = ({ href, label, title, docId, external, repo }) => {
-    const attrs =
-      (title ? ` title="${escapeHtml(title)}"` : '') +
-      (docId !== undefined ? ` data-doc-id="${escapeHtml(docId)}"` : '') +
-      (external ? NEW_TAB : '');
-    const mark = external ? ` <span class="leaf-ext" aria-hidden="true">↗</span>${NEW_TAB_NOTE}` : '';
-    const repoLink = repoLinkHtml(repo, label);
-    return (
-      `<li${repoLink ? ' class="has-repo"' : ''}><a class="leaf" href="${escapeHtml(href)}"${attrs}>` +
-      `<span class="branch" aria-hidden="true"></span><span class="leaf-label">${wrapChineseHtml(escapeHtml(label))}${mark}</span>` +
-      `</a>${repoLink}</li>`
-    );
-  };
-
-  // DOM (browser only) ------------------------------------------------------------
-
-  // el('button', { className: 'toc-link', type: 'button', decorative: false }, child, …).
-  // `text` sets the text, `decorative: true` hides it from screen readers,
-  // `attrs` sets attributes; any other key is set as a property (type, id,
-  // title, hidden, lang, src …).
-  const el = (tag, props = {}, ...children) => {
-    const { className, text, decorative, attrs, ...properties } = props;
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    if (decorative) node.setAttribute('aria-hidden', 'true');
-    Object.entries(attrs || {}).forEach(([name, value]) => node.setAttribute(name, value));
-    Object.assign(node, properties);
-    node.append(...children);
-    return node;
-  };
-
-  // The dashed line drawn above and below every ASCII box.
-  const asciiRule = () => el('div', { className: 'ascii-rule', decorative: true }, el('i'));
-
-  // A button that shows and hides something: keeps aria-expanded and the
-  // panel's `hidden` in step, and toggles on click. `apply(open)` replaces the
-  // hiding, for panels shown another way (a class, a data attribute). Returns
-  // setOpen(open), for opening or closing it from code.
-  const disclosure = (button, panel, { open = false, apply } = {}) => {
-    const setOpen = (value) => {
-      button.setAttribute('aria-expanded', String(value));
-      if (apply) apply(value);
-      else if (panel) panel.hidden = !value;
-    };
-    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
-    setOpen(open);
-    return setOpen;
-  };
-
-  // Wraps the Chinese runs in text under `root` in lang="zh" (see
-  // wrapChineseHtml). Text already inside a lang="zh" element is left alone.
-  const markChinese = (root) => {
-    if (!root) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (hasHan(node.data) && !node.parentElement?.closest('[lang^="zh"], script, style, title')) nodes.push(node);
-    }
-    nodes.forEach((node) => {
-      const fragment = document.createDocumentFragment();
-      let last = 0;
-      for (const match of node.data.matchAll(HAN_RUN)) {
-        fragment.append(node.data.slice(last, match.index), el('span', { lang: 'zh', text: match[0] }));
-        last = match.index + match[0].length;
+// `modified` is an ISO date ("2026-10-01"). Newest first; undated entries keep
+// their original order after the dated ones.
+const sortByModified = (documents) =>
+  documents
+    .map((doc, index) => ({ doc, index }))
+    .sort((a, b) => {
+      const da = a.doc.modified || '';
+      const db = b.doc.modified || '';
+      if (da !== db) {
+        if (!da) return 1;
+        if (!db) return -1;
+        return da < db ? 1 : -1;
       }
-      fragment.append(node.data.slice(last));
-      node.replaceWith(fragment);
-    });
+      return a.index - b.index;
+    })
+    .map(({ doc }) => doc);
+
+// "2026-11-09" -> "11/09/2026"; undated documents show `blank`.
+const formatShortDate = (iso, blank = '--/--/----') => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  return match ? `${match[2]}/${match[3]}/${match[1]}` : blank;
+};
+
+const GOOGLE_PATHS = { gdoc: 'document', gsheet: 'spreadsheets', gslide: 'presentation' };
+const GOOGLE_MIME_PATHS = {
+  'application/vnd.google-apps.document': 'document',
+  'application/vnd.google-apps.spreadsheet': 'spreadsheets',
+  'application/vnd.google-apps.presentation': 'presentation',
+};
+// view: "preview" (embedded) or "view" (opened on its own).
+const googleFileUrl = (path, id, view) => `https://docs.google.com/${path}/d/${encodeURIComponent(id)}/${view}`;
+const driveFileUrl = (id, view) => `https://drive.google.com/file/d/${encodeURIComponent(id)}/${view}`;
+const youtubeId = (embedUrl) => /\/embed\/([\w-]+)/.exec(embedUrl || '')?.[1] || null;
+const isGithubRepo = (url) => typeof url === 'string' && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(url);
+
+const typeOf = (doc) => (typeof doc?.type === 'string' ? doc.type.toLowerCase() : '');
+
+// The address the site's viewer frame shows for a document (papers-data.js
+// entry or part), or null.
+const embedSrc = (doc) => {
+  if (!doc || !hasValidDocId(doc.id)) return null;
+  if (doc.embedUrl) return doc.embedUrl;
+  const type = typeOf(doc);
+  if (type === 'markdown') {
+    return isLocalMarkdownPath(doc.src) ? `reader.html?src=${encodeURIComponent(doc.src)}` : null;
+  }
+  // A PDF hosted on this site, shown in the browser's own PDF viewer.
+  if (type === 'pdf') return isLocalPath(doc.src, 'pdf') ? `${doc.src}#navpanes=0` : null;
+  const googlePath = GOOGLE_PATHS[type] || (doc.mimeType && GOOGLE_MIME_PATHS[doc.mimeType]);
+  if (googlePath) return googleFileUrl(googlePath, doc.id, 'preview');
+  const download = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(doc.id)}`;
+  return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(download)}`;
+};
+
+// Where a document can be read without the site's viewer pages:
+// { kind: 'md' | 'pdf' | 'gdoc' | 'gsheet' | 'gslide' | 'web', path?, url? },
+// `path` for files on this site. Null when there is nowhere.
+const readableFile = (doc) => {
+  const type = typeOf(doc);
+  if (type === 'markdown' && isLocalMarkdownPath(doc.src)) return { kind: 'md', path: doc.src };
+  if (type === 'pdf' && isLocalPath(doc.src, 'pdf')) return { kind: 'pdf', path: doc.src };
+  if (GOOGLE_PATHS[type] && hasValidDocId(doc.id)) {
+    return { kind: type, url: googleFileUrl(GOOGLE_PATHS[type], doc.id, 'view') };
+  }
+  if (typeof doc?.url === 'string' && /^https?:/i.test(doc.url)) return { kind: 'web', url: doc.url };
+  return null;
+};
+
+// Text ----------------------------------------------------------------------
+
+// Characters a terminal or the monospace grid draws two cells wide (CJK).
+const WIDE_CHAR = /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/u;
+const cellWidth = (text) => [...text].reduce((sum, c) => sum + (WIDE_CHAR.test(c) ? 2 : 1), 0);
+
+const hasHan = (text) => /\p{Script=Han}/u.test(text);
+const countHan = (text) => (String(text).match(/\p{Script=Han}/gu) || []).length;
+// A run of Chinese, with the spaces and CJK punctuation inside it.
+const HAN_RUN = /\p{Script=Han}(?:[\p{Script=Han}　-〿＀-￯\s]*\p{Script=Han})?/gu;
+
+const escapeHtml = (value) =>
+  String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// Chinese in mostly-English text is marked lang="zh", so screen readers read
+// it with a Chinese voice instead of spelling it out. For escaped text only
+// (no tags).
+const wrapChineseHtml = (escaped) => escaped.replace(HAN_RUN, (run) => `<span lang="zh">${run}</span>`);
+
+// The home page's lists -----------------------------------------------------
+
+const GITHUB_MARK_PATH =
+  'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z';
+const NEW_TAB = ' target="_blank" rel="noopener noreferrer"';
+const NEW_TAB_NOTE = '<span class="sr-only">(opens in a new tab)</span>';
+
+// A GitHub icon linking to a document's code. It sits beside the menu entry
+// rather than inside it, since a link cannot contain another link or button.
+const repoLinkHtml = (repo, name) =>
+  isGithubRepo(repo)
+    ? `<a class="repo-link" href="${escapeHtml(repo)}"${NEW_TAB} title="Code on GitHub" aria-label="${escapeHtml(
+        `Code on GitHub: ${name} (opens in a new tab)`
+      )}"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${GITHUB_MARK_PATH}"></path></svg></a>`
+    : '';
+
+// One entry of the home page's Research / Thoughts / Projects lists. site.js
+// renders it with links to the viewer pages; the build script writes it into
+// index.html with links to the files themselves.
+const leafHtml = ({ href, label, title, docId, external, repo }) => {
+  const attrs =
+    (title ? ` title="${escapeHtml(title)}"` : '') +
+    (docId !== undefined ? ` data-doc-id="${escapeHtml(docId)}"` : '') +
+    (external ? NEW_TAB : '');
+  const mark = external ? ` <span class="leaf-ext" aria-hidden="true">↗</span>${NEW_TAB_NOTE}` : '';
+  const repoLink = repoLinkHtml(repo, label);
+  return (
+    `<li${repoLink ? ' class="has-repo"' : ''}><a class="leaf" href="${escapeHtml(href)}"${attrs}>` +
+    `<span class="branch" aria-hidden="true"></span><span class="leaf-label">${wrapChineseHtml(escapeHtml(label))}${mark}</span>` +
+    `</a>${repoLink}</li>`
+  );
+};
+
+// DOM (browser only) ------------------------------------------------------------
+
+// el('button', { className: 'toc-link', type: 'button', decorative: false }, child, …).
+// `text` sets the text, `decorative: true` hides it from screen readers,
+// `attrs` sets attributes; any other key is set as a property (type, id,
+// title, hidden, lang, src …).
+const el = (tag, props = {}, ...children) => {
+  const { className, text, decorative, attrs, ...properties } = props;
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  if (decorative) node.setAttribute('aria-hidden', 'true');
+  Object.entries(attrs || {}).forEach(([name, value]) => node.setAttribute(name, value));
+  Object.assign(node, properties);
+  node.append(...children);
+  return node;
+};
+
+// The dashed line drawn above and below every ASCII box.
+const asciiRule = () => el('div', { className: 'ascii-rule', decorative: true }, el('i'));
+
+// A button that shows and hides something: keeps aria-expanded and the
+// panel's `hidden` in step, and toggles on click. `apply(open)` replaces the
+// hiding, for panels shown another way (a class, a data attribute). Returns
+// setOpen(open), for opening or closing it from code.
+const disclosure = (button, panel, { open = false, apply } = {}) => {
+  const setOpen = (value) => {
+    button.setAttribute('aria-expanded', String(value));
+    if (apply) apply(value);
+    else if (panel) panel.hidden = !value;
   };
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  setOpen(open);
+  return setOpen;
+};
+
+// Wraps the Chinese runs in text under `root` in lang="zh" (see
+// wrapChineseHtml). Text already inside a lang="zh" element is left alone.
+const markChinese = (root) => {
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (hasHan(node.data) && !node.parentElement?.closest('[lang^="zh"], script, style, title')) nodes.push(node);
+  }
+  nodes.forEach((node) => {
+    const fragment = document.createDocumentFragment();
+    let last = 0;
+    for (const match of node.data.matchAll(HAN_RUN)) {
+      fragment.append(node.data.slice(last, match.index), el('span', { lang: 'zh', text: match[0] }));
+      last = match.index + match[0].length;
+    }
+    fragment.append(node.data.slice(last));
+    node.replaceWith(fragment);
+  });
+};
+
 
   return {
-    isLocalPath,
-    isLocalMarkdownPath,
-    hasValidDocId,
-    sortByModified,
-    formatShortDate,
-    driveFileUrl,
-    youtubeId,
-    isGithubRepo,
-    embedSrc,
-    readableFile,
-    WIDE_CHAR,
-    cellWidth,
-    hasHan,
-    countHan,
-    escapeHtml,
-    wrapChineseHtml,
-    repoLinkHtml,
-    leafHtml,
-    el,
-    asciiRule,
-    disclosure,
-    markChinese,
-  };
-});
-  return module.exports;
+  isLocalPath,
+  isLocalMarkdownPath,
+  hasValidDocId,
+  sortByModified,
+  formatShortDate,
+  driveFileUrl,
+  youtubeId,
+  isGithubRepo,
+  embedSrc,
+  readableFile,
+  WIDE_CHAR,
+  cellWidth,
+  hasHan,
+  countHan,
+  escapeHtml,
+  wrapChineseHtml,
+  repoLinkHtml,
+  leafHtml,
+  el,
+  asciiRule,
+  disclosure,
+  markChinese,
+};
 })();
 const GachaponEngine = (() => {
-  const module = { exports: {} };
-  const require = () => SiteShared;
 // The gachapon machine, without a screen: its art and limits, which words it
 // hands out, how they pile up in the tray, the capsule's flight, and which
-// piece a set of words matches. gachapon.js draws it in the home page (as
-// window.GachaponEngine); gachapon.mjs draws it in a terminal (it gets a copy
-// of this file from tools/build-text-index.mjs).
-(function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./shared.js'));
-  else root.GachaponEngine = factory(root.SiteShared);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (shared) {
-  const { cellWidth, hasHan } = shared;
+// piece a set of words matches. gachapon.js draws it in the home page;
+// gachapon.mjs draws it in a terminal (it gets a copy of this file from
+// tools/build-text-index.mjs, which turns the import below into a reference to
+// its copy of shared.js).
+const { cellWidth, hasHan } = SiteShared;
 
-  const randInt = (n) => Math.floor(Math.random() * n);
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const randInt = (n) => Math.floor(Math.random() * n);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  // The machine. "~" marks dome cells that hold capsules, "K" the crank's
-  // spoke, "E" the cell a capsule leaves from. Every row has the same width.
-  const ART = [
-    '     .-\'\'\'\'\'\'\'\'\'-.     ',
-    '   .\'~~~~~~~~~~~~~\'.   ',
-    '  /~~~~~~~~~~~~~~~~~\\  ',
-    ' |~~~~~~~~~~~~~~~~~~~| ',
-    ' |~~~~~~~~~~~~~~~~~~~| ',
-    '  \\~~~~~~~~~~~~~~~~~/  ',
-    '   \'.~~~~~~~~~~~~~.\'   ',
-    '   _|\'-----------\'|_   ',
-    '  |  .-----------.  |  ',
-    '  |  | thoughts  |  |  ',
-    '  |  \'-----------\'  |  ',
-    '  |       .---.     |  ',
-    '  |      (  K  )    |  ',
-    '  |       \'---\'  .--|  ',
-    '  |              |  |_E',
-    '  |______________|__|  ',
-  ];
-  const ART_W = ART[0].length;
-  const ART_H = ART.length;
-  const CAPSULES = 'oO@0';
-  const SPOKES = ['|', '/', '-', '\\'];
-  const SHARDS = "*.'`,";
-  const WORDS_PER_EGG = 5;
-  const MAX_EGGS = 5;
-  // Words to pick before a match, after `eggs` capsules: 1, 3, 5, 7, 9.
-  const minPicks = (eggs) => Math.max(1, 2 * eggs - 1);
-  const STACK_TRAY_ROWS = 9;
-  const MIN_SIDE_TRAY = 22;
-  // Blank cells kept between two words on the same row of the tray, so each
-  // word is easy to tell apart and to hit.
-  const WORD_GAP = 2;
+// The machine. "~" marks dome cells that hold capsules, "K" the crank's
+// spoke, "E" the cell a capsule leaves from. Every row has the same width.
+const ART = [
+  '     .-\'\'\'\'\'\'\'\'\'-.     ',
+  '   .\'~~~~~~~~~~~~~\'.   ',
+  '  /~~~~~~~~~~~~~~~~~\\  ',
+  ' |~~~~~~~~~~~~~~~~~~~| ',
+  ' |~~~~~~~~~~~~~~~~~~~| ',
+  '  \\~~~~~~~~~~~~~~~~~/  ',
+  '   \'.~~~~~~~~~~~~~.\'   ',
+  '   _|\'-----------\'|_   ',
+  '  |  .-----------.  |  ',
+  '  |  | thoughts  |  |  ',
+  '  |  \'-----------\'  |  ',
+  '  |       .---.     |  ',
+  '  |      (  K  )    |  ',
+  '  |       \'---\'  .--|  ',
+  '  |              |  |_E',
+  '  |______________|__|  ',
+];
+const ART_W = ART[0].length;
+const ART_H = ART.length;
+const CAPSULES = 'oO@0';
+const SPOKES = ['|', '/', '-', '\\'];
+const SHARDS = "*.'`,";
+const WORDS_PER_EGG = 5;
+const MAX_EGGS = 5;
+// Words to pick before a match, after `eggs` capsules: 1, 3, 5, 7, 9.
+const minPicks = (eggs) => Math.max(1, 2 * eggs - 1);
+const STACK_TRAY_ROWS = 9;
+const MIN_SIDE_TRAY = 22;
+// Blank cells kept between two words on the same row of the tray, so each
+// word is easy to tell apart and to hit.
+const WORD_GAP = 2;
 
-  // How long each animation frame stays up, in milliseconds.
-  const FRAME_MS = { crank: 55, flight: 26, burst: 85, shard: 28 };
+// How long each animation frame stays up, in milliseconds.
+const FRAME_MS = { crank: 55, flight: 26, burst: 85, shard: 28 };
 
-  const NOTES = {
-    start: 'turn the crank',
-    empty: 'the machine is empty',
-    full: 'tray full · pick or [empty]',
-  };
+const NOTES = {
+  start: 'turn the crank',
+  empty: 'the machine is empty',
+  full: 'tray full · pick or [empty]',
+};
 
-  // "2/5 eggs · picked 1/3": the count beside the buttons.
-  const countLine = (eggs, picked) => {
-    const need = minPicks(eggs);
-    return `${eggs}/${MAX_EGGS} eggs · ${picked < need ? `picked ${picked}/${need}` : `picked ${picked}`}`;
-  };
+// "2/5 eggs · picked 1/3": the count beside the buttons.
+const countLine = (eggs, picked) => {
+  const need = minPicks(eggs);
+  return `${eggs}/${MAX_EGGS} eggs · ${picked < need ? `picked ${picked}/${need}` : `picked ${picked}`}`;
+};
 
-  // Words ---------------------------------------------------------------------
+// Words ---------------------------------------------------------------------
 
-  const STOPWORDS = new Set(
-    `a about above after again against all also although am an and another any anyone anything are aren't
-    around as at be because been before being below between both but by can can't cannot could couldn't
-    did didn't do does doesn't doing don't done down during each either else enough etc even ever every
-    few for from further get gets given gives go goes going got had hadn't has hasn't have haven't having
-    he her here hers herself him himself his how however i i'd i'll i'm i've if in into is isn't it it's
-    its itself just least less let like made make makes many may me might more most much must my myself
-    need needs no nor not now of off often on once one only onto or other others otherwise our ours
-    ourselves out over own per perhaps quite rather really said same say says see seem seems shall she
-    should shouldn't since so some something such than that that's the their theirs them themselves then
-    there there's therefore these they they're thing things this those though through thus to too toward
-    towards under until up upon us use used very via was wasn't way we we're were weren't what what's when
-    where whether which while who whom whose why will with within without won't would wouldn't yet you
-    your yours yourself also already always among anyway become becomes came come comes else first given
-    instead indeed mean means once put said still take takes taken tell told two well went
-    think thinks thought's find finds found kind sort lot lots`.split(/\s+/)
-  );
-  const AUTHOR_WORDS = new Set(['flora', 'gu']);
+const STOPWORDS = new Set(
+  `a about above after again against all also although am an and another any anyone anything are aren't
+  around as at be because been before being below between both but by can can't cannot could couldn't
+  did didn't do does doesn't doing don't done down during each either else enough etc even ever every
+  few for from further get gets given gives go goes going got had hadn't has hasn't have haven't having
+  he her here hers herself him himself his how however i i'd i'll i'm i've if in into is isn't it it's
+  its itself just least less let like made make makes many may me might more most much must my myself
+  need needs no nor not now of off often on once one only onto or other others otherwise our ours
+  ourselves out over own per perhaps quite rather really said same say says see seem seems shall she
+  should shouldn't since so some something such than that that's the their theirs them themselves then
+  there there's therefore these they they're thing things this those though through thus to too toward
+  towards under until up upon us use used very via was wasn't way we we're were weren't what what's when
+  where whether which while who whom whose why will with within without won't would wouldn't yet you
+  your yours yourself also already always among anyway become becomes came come comes else first given
+  instead indeed mean means once put said still take takes taken tell told two well went
+  think thinks thought's find finds found kind sort lot lots`.split(/\s+/)
+);
+const AUTHOR_WORDS = new Set(['flora', 'gu']);
 
-  // Chinese function words and pronouns, left out like the English stopwords.
-  const STOPWORDS_ZH = new Set(
-    `的 了 着 著 地 得 我 你 他 她 它 们 們 我们 我們 他们 他們 自己 是 在 和 与 與 也 都 就 不 没 沒 没有 沒有
-    只 只是 把 被 一 一个 一個 个 個 这 這 那 这样 這樣 那样 那樣 会 會 要 又 呢 吗 嗎 啊 吧 有 上 下 里 裡
-    来 來 去 到 说 說 道 但 但是 因为 因為 所以 如果 可是 还 還 还是 還是 却 卻 就是 不是 什么 什麼 怎么 怎麼
-    之 其 而 以 於 于 为 為 矣 乎 哉 焉 此 亦 何 已 将 將 自 云 曰 者 也`.split(/\s+/)
-  );
+// Chinese function words and pronouns, left out like the English stopwords.
+const STOPWORDS_ZH = new Set(
+  `的 了 着 著 地 得 我 你 他 她 它 们 們 我们 我們 他们 他們 自己 是 在 和 与 與 也 都 就 不 没 沒 没有 沒有
+  只 只是 把 被 一 一个 一個 个 個 这 這 那 这样 這樣 那样 那樣 会 會 要 又 呢 吗 嗎 啊 吧 有 上 下 里 裡
+  来 來 去 到 说 說 道 但 但是 因为 因為 所以 如果 可是 还 還 还是 還是 却 卻 就是 不是 什么 什麼 怎么 怎麼
+  之 其 而 以 於 于 为 為 矣 乎 哉 焉 此 亦 何 已 将 將 自 云 曰 者 也`.split(/\s+/)
+);
 
-  // The prose of a Markdown piece: no title block, math, comments or link targets.
-  const proseOf = (markdown) => {
-    const rule = markdown.search(/^---\s*$/m);
-    const body = rule >= 0 && rule < 600 ? markdown.slice(rule).replace(/^---\s*$/m, '') : markdown;
-    return body
-      .replace(/<!--[\s\S]*?-->/g, ' ')
-      .replace(/\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$\$[\s\S]*?\$\$|\$[^$\n]*\$/g, ' ')
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
-  };
+// The prose of a Markdown piece: no title block, math, comments or link targets.
+const proseOf = (markdown) => {
+  const rule = markdown.search(/^---\s*$/m);
+  const body = rule >= 0 && rule < 600 ? markdown.slice(rule).replace(/^---\s*$/m, '') : markdown;
+  return body
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$\$[\s\S]*?\$\$|\$[^$\n]*\$/g, ' ')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
+};
 
-  // Intl.Segmenter splits Chinese into dictionary words; with the 'zh' locale
-  // it still splits English text by spaces, so it serves mixed text too.
-  const segmenter =
-    typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
-      ? new Intl.Segmenter('zh', { granularity: 'word' })
-      : null;
+// Intl.Segmenter splits Chinese into dictionary words; with the 'zh' locale
+// it still splits English text by spaces, so it serves mixed text too.
+const segmenter =
+  typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter('zh', { granularity: 'word' })
+    : null;
 
-  const tokenize = (text) => {
-    const raw = [];
-    if (segmenter) {
-      for (const part of segmenter.segment(text)) {
-        if (part.isWordLike) raw.push(part.segment);
-      }
-    } else {
-      // Without a segmenter, every Chinese character counts as a word.
-      raw.push(...(text.match(/\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}])+(?:['’][\p{L}]+)*/gu) || []));
+const tokenize = (text) => {
+  const raw = [];
+  if (segmenter) {
+    for (const part of segmenter.segment(text)) {
+      if (part.isWordLike) raw.push(part.segment);
     }
-    return raw
-      .map((w) => (hasHan(w) ? w : w.toLowerCase().replace(/’/g, "'").replace(/'s?$/, '')))
-      .filter((w) => {
-        // Letters only; never control or text-direction characters (the
-        // terminal prints these words).
-        if (!/\p{L}/u.test(w) || /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(w)) return false;
-        if (hasHan(w)) return !STOPWORDS_ZH.has(w);
-        return w.length >= 3 && !STOPWORDS.has(w) && !AUTHOR_WORDS.has(w);
-      });
-  };
-
-  // One record per readable piece: its word counts, total word count, and the
-  // words the machine may hand out (none that appear in any piece's title).
-  // `docs` are { title, src, … }; `readText(src)` returns the Markdown, and a
-  // piece it cannot read has no words.
-  const buildEntries = async (docs, readText) => {
-    const titleWords = new Set(docs.flatMap((doc) => tokenize(doc.title)));
-    const entries = await Promise.all(
-      docs.map(async (doc) => {
-        let text = '';
-        try {
-          text = proseOf(await readText(doc.src));
-        } catch {
-          // Unreadable (offline, or opened from file://).
-        }
-        const counts = new Map();
-        tokenize(text).forEach((w) => counts.set(w, (counts.get(w) || 0) + 1));
-        const total = [...counts.values()].reduce((a, b) => a + b, 0);
-        const vocab = [...counts.keys()].filter((w) => !titleWords.has(w));
-        return { doc, counts, total, vocab };
-      })
-    );
-    return entries.filter((entry) => entry.vocab.length);
-  };
-
-  // Up to n words from the pieces that are not in `taken` (a Set, which gains
-  // them) and pass `fits`.
-  const sampleWords = (entries, n, taken, fits = () => true) => {
-    const out = [];
-    for (let tries = 0; out.length < n && tries < n * 40; tries += 1) {
-      const entry = entries[randInt(entries.length)];
-      const word = entry.vocab[randInt(entry.vocab.length)];
-      if (word && !taken.has(word) && fits(word)) {
-        taken.add(word);
-        out.push(word);
-      }
-    }
-    return out;
-  };
-
-  // The piece holding the most picked words; ties go to the piece where those
-  // words make up more of the text. Returns { entry, hits }.
-  const bestMatch = (entries, picked) =>
-    entries
-      .map((entry) => {
-        const hits = picked.filter((w) => entry.counts.has(w));
-        const density = hits.reduce((sum, w) => sum + entry.counts.get(w), 0) / (entry.total || 1);
-        return { entry, hits, density };
-      })
-      .sort((a, b) => b.hits.length - a.hits.length || b.density - a.density)[0];
-
-  // The machine -------------------------------------------------------------------
-
-  const findMarker = (marker) => {
-    for (let y = 0; y < ART_H; y += 1) {
-      const x = ART[y].indexOf(marker);
-      if (x >= 0) return { x, y };
-    }
-    return { x: 0, y: 0 };
-  };
-  const EXIT_AT = findMarker('E');
-  // First column after the machine's base, where the tray's ground starts.
-  const BASE_END = ART[ART_H - 1].lastIndexOf('|') + 1;
-  const DOME_CELLS = [];
-  ART.forEach((row, y) => {
-    [...row].forEach((c, x) => {
-      if (c === '~') DOME_CELLS.push({ x, y });
+  } else {
+    // Without a segmenter, every Chinese character counts as a word.
+    raw.push(...(text.match(/\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}])+(?:['’][\p{L}]+)*/gu) || []));
+  }
+  return raw
+    .map((w) => (hasHan(w) ? w : w.toLowerCase().replace(/’/g, "'").replace(/'s?$/, '')))
+    .filter((w) => {
+      // Letters only; never control or text-direction characters (the
+      // terminal prints these words).
+      if (!/\p{L}/u.test(w) || /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(w)) return false;
+      if (hasHan(w)) return !STOPWORDS_ZH.has(w);
+      return w.length >= 3 && !STOPWORDS.has(w) && !AUTHOR_WORDS.has(w);
     });
-  });
+};
 
-  // A fresh scatter of capsules in the dome: "x,y" -> capsule character.
-  const shuffleDome = () => {
-    const dome = new Map();
-    DOME_CELLS.forEach(({ x, y }) => {
-      if ((x + y) % 2 === 0 && Math.random() < 0.72) dome.set(`${x},${y}`, CAPSULES[randInt(CAPSULES.length)]);
-    });
-    return dome;
-  };
-
-  // The machine as rows of cells, { char, kind }: kind is "cap" (with `cap`,
-  // the capsule's index in CAPSULES), "spoke", or "" for the frame.
-  const machineRows = (dome, spoke) =>
-    ART.map((row, y) =>
-      [...row].map((c, x) => {
-        if (c === '~') {
-          const cap = dome.get(`${x},${y}`);
-          return cap ? { char: cap, kind: 'cap', cap: CAPSULES.indexOf(cap) } : { char: ' ', kind: '' };
-        }
-        if (c === 'K') return { char: SPOKES[spoke % SPOKES.length], kind: 'spoke' };
-        return { char: c === 'E' ? '_' : c, kind: '' };
-      })
-    );
-
-  // The tray ----------------------------------------------------------------------
-
-  // Wide: the tray sits right of the machine, its ground line continuing the
-  // machine's base. Narrow: the tray goes underneath. `floor` is the first row
-  // below the tray; the ground's underscores run under its last row.
-  const computeLayout = (cols) => {
-    if (cols >= ART_W + 1 + MIN_SIDE_TRAY) {
-      return { cols, rows: ART_H, machineX: 0, tray: { x0: ART_W + 1, x1: cols - 1, y0: 0, floor: ART_H }, floorX: BASE_END };
-    }
-    return {
-      cols,
-      rows: ART_H + STACK_TRAY_ROWS,
-      machineX: Math.max(0, Math.floor((cols - ART_W) / 2)),
-      tray: { x0: 0, x1: cols - 1, y0: ART_H, floor: ART_H + STACK_TRAY_ROWS },
-      floorX: 0,
-    };
-  };
-
-  // The stage for a width in columns, and which of its cells words fill.
-  class Tray {
-    constructor(cols) {
-      this.layout = computeLayout(cols);
-      this.clear();
-    }
-
-    clear() {
-      this.grid = Array.from({ length: this.layout.rows }, () => new Array(this.layout.cols).fill(false));
-    }
-
-    fill(x, y, width) {
-      for (let i = x; i < x + width; i += 1) this.grid[y][i] = true;
-    }
-
-    // Drop a word of `width` cells from the top of the tray at a fraction of
-    // its width, and let it settle: it falls while there is room, slides off an
-    // edge it overhangs, and sometimes rolls down a steep side of the pile.
-    // Words on one row keep WORD_GAP blank cells between them. Returns {x, y}
-    // or null; the cells stay free until fill().
-    settle(width, frac) {
-      const { grid } = this;
-      const { x0, x1, y0, floor } = this.layout.tray;
-      const maxX = x1 - width + 1;
-      if (maxX < x0) return null;
-      const occupied = (x, y) => x >= x0 && x <= x1 && grid[y][x];
-      const fits = (x, y) => {
-        if (x < x0 || x > maxX || y < y0 || y >= floor) return false;
-        for (let i = x - WORD_GAP; i < x + width + WORD_GAP; i += 1) if (occupied(i, y)) return false;
-        return true;
-      };
-
-      let x = clamp(Math.round(x0 + frac * (maxX - x0)), x0, maxX);
-      let y = y0;
-      if (!fits(x, y)) {
-        // Find the nearest free spot along the top row.
-        let found = false;
-        for (let d = 1; d <= maxX - x0 && !found; d += 1) {
-          for (const nx of [x - d, x + d]) {
-            if (fits(nx, y)) {
-              x = nx;
-              found = true;
-              break;
-            }
-          }
-        }
-        if (!found) return null;
+// One record per readable piece: its word counts, total word count, and the
+// words the machine may hand out (none that appear in any piece's title).
+// `docs` are { title, src, … }; `readText(src)` returns the Markdown, and a
+// piece it cannot read has no words.
+const buildEntries = async (docs, readText) => {
+  const titleWords = new Set(docs.flatMap((doc) => tokenize(doc.title)));
+  const entries = await Promise.all(
+    docs.map(async (doc) => {
+      let text = '';
+      try {
+        text = proseOf(await readText(doc.src));
+      } catch {
+        // Unreadable (offline, or opened from file://).
       }
+      const counts = new Map();
+      tokenize(text).forEach((w) => counts.set(w, (counts.get(w) || 0) + 1));
+      const total = [...counts.values()].reduce((a, b) => a + b, 0);
+      const vocab = [...counts.keys()].filter((w) => !titleWords.has(w));
+      return { doc, counts, total, vocab };
+    })
+  );
+  return entries.filter((entry) => entry.vocab.length);
+};
 
-      for (let moves = 0; moves < 400; moves += 1) {
-        if (y + 1 >= floor) break;
-        if (fits(x, y + 1)) {
-          y += 1;
-          continue;
-        }
-        const support = [];
-        for (let i = x; i < x + width; i += 1) if (grid[y + 1][i]) support.push(i);
-
-        let dir = 0;
-        if (!support.length) {
-          // Held up only by the gap next to a neighbour: move away from it.
-          const near = (from, to) => {
-            for (let i = from; i <= to; i += 1) if (occupied(i, y + 1)) return true;
-            return false;
-          };
-          const left = near(x - WORD_GAP, x - 1);
-          const right = near(x + width, x + width + WORD_GAP - 1);
-          dir = left && !right ? 1 : right && !left ? -1 : Math.random() < 0.5 ? -1 : 1;
-        } else {
-          const centre = x + (width - 1) / 2;
-          const lo = support[0];
-          const hi = support[support.length - 1];
-          if (centre < lo - 0.5) dir = -1;
-          else if (centre > hi + 0.5) dir = 1;
-          else {
-            const drop = (cx) => cx >= x0 && cx <= x1 && y + 2 < floor && !grid[y + 1][cx] && !grid[y + 2][cx];
-            const leftDrop = drop(x - 1);
-            const rightDrop = drop(x + width);
-            if ((leftDrop || rightDrop) && Math.random() < 0.6) {
-              dir = leftDrop && rightDrop ? (Math.random() < 0.5 ? -1 : 1) : leftDrop ? -1 : 1;
-            }
-          }
-        }
-        if (dir && fits(x + dir, y)) {
-          x += dir;
-          continue;
-        }
-        break;
-      }
-      return { x, y };
-    }
-
-    // Empties the grid and settles `words` ({ width, frac }) again in order,
-    // giving each its new x and y. Returns the ones that still fit.
-    refill(words) {
-      this.clear();
-      return words.filter((word) => {
-        const spot = this.settle(word.width, word.frac);
-        if (!spot) return false;
-        Object.assign(word, spot);
-        this.fill(spot.x, spot.y, word.width);
-        return true;
-      });
-    }
-
-    // One capsule's words, settled around one spot (most capsules land near the
-    // middle), their cells already filled. Returns { words: [{ text, width,
-    // frac, x, y }], landing }; `words` is empty when nothing fits. `taken` is
-    // the Set of words already out.
-    drop(entries, taken) {
-      const { x0, x1 } = this.layout.tray;
-      const trayWidth = x1 - x0 + 1;
-      const landing = (Math.random() + Math.random()) / 2;
-      const words = [];
-      for (const text of sampleWords(entries, WORDS_PER_EGG, taken, (w) => cellWidth(w) <= trayWidth - 2)) {
-        const width = cellWidth(text);
-        const frac = clamp(landing + (Math.random() - 0.5) * 0.5, 0, 1);
-        const spot = this.settle(width, frac);
-        if (!spot) break;
-        this.fill(spot.x, spot.y, width);
-        words.push({ text, width, frac, ...spot });
-      }
-      return { words, landing };
+// Up to n words from the pieces that are not in `taken` (a Set, which gains
+// them) and pass `fits`.
+const sampleWords = (entries, n, taken, fits = () => true) => {
+  const out = [];
+  for (let tries = 0; out.length < n && tries < n * 40; tries += 1) {
+    const entry = entries[randInt(entries.length)];
+    const word = entry.vocab[randInt(entry.vocab.length)];
+    if (word && !taken.has(word) && fits(word)) {
+      taken.add(word);
+      out.push(word);
     }
   }
+  return out;
+};
 
-  // Animation -------------------------------------------------------------------
+// The piece holding the most picked words; ties go to the piece where those
+// words make up more of the text. Returns { entry, hits }.
+const bestMatch = (entries, picked) =>
+  entries
+    .map((entry) => {
+      const hits = picked.filter((w) => entry.counts.has(w));
+      const density = hits.reduce((sum, w) => sum + entry.counts.get(w), 0) / (entry.total || 1);
+      return { entry, hits, density };
+    })
+    .sort((a, b) => b.hits.length - a.hits.length || b.density - a.density)[0];
 
-  // Where a capsule bursts: just above the highest of its words, around where
-  // it landed.
-  const burstPoint = (layout, landing, words) => {
-    const { x0, x1, y0 } = layout.tray;
-    return {
-      x: clamp(Math.round(x0 + landing * (x1 - x0)), x0 + 1, Math.max(x0 + 1, x1 - 2)),
-      y: Math.max(y0, Math.min(...words.map((w) => w.y)) - 1),
-    };
-  };
+// The machine -------------------------------------------------------------------
 
-  // The capsule's arc from the chute to (tx, ty): a quadratic curve through a
-  // point above both ends, as a list of {x, y} cells.
-  const flightPath = (layout, tx, ty) => {
-    const sx = layout.machineX + EXIT_AT.x;
-    const sy = EXIT_AT.y;
-    const apex = Math.max(0, Math.min(sy, ty) - 2 - randInt(3));
-    const steps = clamp(Math.round(Math.hypot(tx - sx, ty - sy) / 1.6), 8, 22);
-    const cx = (sx + tx) / 2;
-    const cy = apex - 1;
-    const path = [];
-    for (let i = 0; i <= steps; i += 1) {
-      const t = i / steps;
-      const x = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * cx + t * t * tx;
-      const y = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * cy + t * t * ty;
-      path.push({ x: Math.round(x), y: clamp(Math.round(y), 0, layout.rows - 1) });
-    }
-    return path;
-  };
+const findMarker = (marker) => {
+  for (let y = 0; y < ART_H; y += 1) {
+    const x = ART[y].indexOf(marker);
+    if (x >= 0) return { x, y };
+  }
+  return { x: 0, y: 0 };
+};
+const EXIT_AT = findMarker('E');
+// First column after the machine's base, where the tray's ground starts.
+const BASE_END = ART[ART_H - 1].lastIndexOf('|') + 1;
+const DOME_CELLS = [];
+ART.forEach((row, y) => {
+  [...row].forEach((c, x) => {
+    if (c === '~') DOME_CELLS.push({ x, y });
+  });
+});
 
-  // The capsule cracking open at (cx, cy): { glyph, x, y } per frame.
-  const crackFrames = (layout, cx, cy) =>
-    [['()', 0], ['( )', 1], ['\\*/', 1]].map(([glyph, back]) => ({ glyph, x: Math.max(layout.tray.x0, cx - back), y: cy }));
+// A fresh scatter of capsules in the dome: "x,y" -> capsule character.
+const shuffleDome = () => {
+  const dome = new Map();
+  DOME_CELLS.forEach(({ x, y }) => {
+    if ((x + y) % 2 === 0 && Math.random() < 0.72) dome.set(`${x},${y}`, CAPSULES[randInt(CAPSULES.length)]);
+  });
+  return dome;
+};
 
-  // Then one shard flies to each word: frames, each a list of { glyph, x, y }.
-  const shardFrames = (layout, cx, cy, words) => {
-    const shards = words.map((word) => ({ word, glyph: SHARDS[randInt(SHARDS.length)], lift: 1 + randInt(3) }));
-    const steps = 10;
-    return Array.from({ length: steps + 1 }, (_, i) => {
-      const t = i / steps;
-      return shards.map(({ word, glyph, lift }) => {
-        const tx = word.x + Math.floor((word.width - 1) / 2);
-        const x = cx + (tx - cx) * t;
-        const y = cy + (word.y - cy) * t - lift * 4 * t * (1 - t);
-        return { glyph, x: Math.round(x), y: clamp(Math.round(y), 0, layout.rows - 1) };
-      });
-    });
-  };
-
-  const randomCapsule = () => CAPSULES[randInt(CAPSULES.length)];
-
-  // Turns ---------------------------------------------------------------------------
-
-  // Capsules come out one at a time; turns made meanwhile wait in
-  // state.queued. `dropOne()` returns the words that landed, or null when none
-  // fit, which ends the queue. Calls onEgg() as each capsule starts and
-  // onLanded(words) once it is down. Returns NOTES.full, or '' when all landed.
-  const drainQueue = async (state, dropOne, { onEgg, onLanded } = {}) => {
-    while (state.queued > 0) {
-      state.queued -= 1;
-      state.eggs += 1;
-      onEgg?.();
-      const words = await dropOne();
-      if (!words) {
-        state.eggs -= 1;
-        state.queued = 0;
-        return NOTES.full;
+// The machine as rows of cells, { char, kind }: kind is "cap" (with `cap`,
+// the capsule's index in CAPSULES), "spoke", or "" for the frame.
+const machineRows = (dome, spoke) =>
+  ART.map((row, y) =>
+    [...row].map((c, x) => {
+      if (c === '~') {
+        const cap = dome.get(`${x},${y}`);
+        return cap ? { char: cap, kind: 'cap', cap: CAPSULES.indexOf(cap) } : { char: ' ', kind: '' };
       }
-      onLanded?.(words);
-    }
-    return '';
+      if (c === 'K') return { char: SPOKES[spoke % SPOKES.length], kind: 'spoke' };
+      return { char: c === 'E' ? '_' : c, kind: '' };
+    })
+  );
+
+// The tray ----------------------------------------------------------------------
+
+// Wide: the tray sits right of the machine, its ground line continuing the
+// machine's base. Narrow: the tray goes underneath. `floor` is the first row
+// below the tray; the ground's underscores run under its last row.
+const computeLayout = (cols) => {
+  if (cols >= ART_W + 1 + MIN_SIDE_TRAY) {
+    return { cols, rows: ART_H, machineX: 0, tray: { x0: ART_W + 1, x1: cols - 1, y0: 0, floor: ART_H }, floorX: BASE_END };
+  }
+  return {
+    cols,
+    rows: ART_H + STACK_TRAY_ROWS,
+    machineX: Math.max(0, Math.floor((cols - ART_W) / 2)),
+    tray: { x0: 0, x1: cols - 1, y0: ART_H, floor: ART_H + STACK_TRAY_ROWS },
+    floorX: 0,
   };
+};
+
+// The stage for a width in columns, and which of its cells words fill.
+class Tray {
+  constructor(cols) {
+    this.layout = computeLayout(cols);
+    this.clear();
+  }
+
+  clear() {
+    this.grid = Array.from({ length: this.layout.rows }, () => new Array(this.layout.cols).fill(false));
+  }
+
+  fill(x, y, width) {
+    for (let i = x; i < x + width; i += 1) this.grid[y][i] = true;
+  }
+
+  // Drop a word of `width` cells from the top of the tray at a fraction of
+  // its width, and let it settle: it falls while there is room, slides off an
+  // edge it overhangs, and sometimes rolls down a steep side of the pile.
+  // Words on one row keep WORD_GAP blank cells between them. Returns {x, y}
+  // or null; the cells stay free until fill().
+  settle(width, frac) {
+    const { grid } = this;
+    const { x0, x1, y0, floor } = this.layout.tray;
+    const maxX = x1 - width + 1;
+    if (maxX < x0) return null;
+    const occupied = (x, y) => x >= x0 && x <= x1 && grid[y][x];
+    const fits = (x, y) => {
+      if (x < x0 || x > maxX || y < y0 || y >= floor) return false;
+      for (let i = x - WORD_GAP; i < x + width + WORD_GAP; i += 1) if (occupied(i, y)) return false;
+      return true;
+    };
+
+    let x = clamp(Math.round(x0 + frac * (maxX - x0)), x0, maxX);
+    let y = y0;
+    if (!fits(x, y)) {
+      // Find the nearest free spot along the top row.
+      let found = false;
+      for (let d = 1; d <= maxX - x0 && !found; d += 1) {
+        for (const nx of [x - d, x + d]) {
+          if (fits(nx, y)) {
+            x = nx;
+            found = true;
+            break;
+          }
+        }
+      }
+      if (!found) return null;
+    }
+
+    for (let moves = 0; moves < 400; moves += 1) {
+      if (y + 1 >= floor) break;
+      if (fits(x, y + 1)) {
+        y += 1;
+        continue;
+      }
+      const support = [];
+      for (let i = x; i < x + width; i += 1) if (grid[y + 1][i]) support.push(i);
+
+      let dir = 0;
+      if (!support.length) {
+        // Held up only by the gap next to a neighbour: move away from it.
+        const near = (from, to) => {
+          for (let i = from; i <= to; i += 1) if (occupied(i, y + 1)) return true;
+          return false;
+        };
+        const left = near(x - WORD_GAP, x - 1);
+        const right = near(x + width, x + width + WORD_GAP - 1);
+        dir = left && !right ? 1 : right && !left ? -1 : Math.random() < 0.5 ? -1 : 1;
+      } else {
+        const centre = x + (width - 1) / 2;
+        const lo = support[0];
+        const hi = support[support.length - 1];
+        if (centre < lo - 0.5) dir = -1;
+        else if (centre > hi + 0.5) dir = 1;
+        else {
+          const drop = (cx) => cx >= x0 && cx <= x1 && y + 2 < floor && !grid[y + 1][cx] && !grid[y + 2][cx];
+          const leftDrop = drop(x - 1);
+          const rightDrop = drop(x + width);
+          if ((leftDrop || rightDrop) && Math.random() < 0.6) {
+            dir = leftDrop && rightDrop ? (Math.random() < 0.5 ? -1 : 1) : leftDrop ? -1 : 1;
+          }
+        }
+      }
+      if (dir && fits(x + dir, y)) {
+        x += dir;
+        continue;
+      }
+      break;
+    }
+    return { x, y };
+  }
+
+  // Empties the grid and settles `words` ({ width, frac }) again in order,
+  // giving each its new x and y. Returns the ones that still fit.
+  refill(words) {
+    this.clear();
+    return words.filter((word) => {
+      const spot = this.settle(word.width, word.frac);
+      if (!spot) return false;
+      Object.assign(word, spot);
+      this.fill(spot.x, spot.y, word.width);
+      return true;
+    });
+  }
+
+  // One capsule's words, settled around one spot (most capsules land near the
+  // middle), their cells already filled. Returns { words: [{ text, width,
+  // frac, x, y }], landing }; `words` is empty when nothing fits. `taken` is
+  // the Set of words already out.
+  drop(entries, taken) {
+    const { x0, x1 } = this.layout.tray;
+    const trayWidth = x1 - x0 + 1;
+    const landing = (Math.random() + Math.random()) / 2;
+    const words = [];
+    for (const text of sampleWords(entries, WORDS_PER_EGG, taken, (w) => cellWidth(w) <= trayWidth - 2)) {
+      const width = cellWidth(text);
+      const frac = clamp(landing + (Math.random() - 0.5) * 0.5, 0, 1);
+      const spot = this.settle(width, frac);
+      if (!spot) break;
+      this.fill(spot.x, spot.y, width);
+      words.push({ text, width, frac, ...spot });
+    }
+    return { words, landing };
+  }
+}
+
+// Animation -------------------------------------------------------------------
+
+// Where a capsule bursts: just above the highest of its words, around where
+// it landed.
+const burstPoint = (layout, landing, words) => {
+  const { x0, x1, y0 } = layout.tray;
+  return {
+    x: clamp(Math.round(x0 + landing * (x1 - x0)), x0 + 1, Math.max(x0 + 1, x1 - 2)),
+    y: Math.max(y0, Math.min(...words.map((w) => w.y)) - 1),
+  };
+};
+
+// The capsule's arc from the chute to (tx, ty): a quadratic curve through a
+// point above both ends, as a list of {x, y} cells.
+const flightPath = (layout, tx, ty) => {
+  const sx = layout.machineX + EXIT_AT.x;
+  const sy = EXIT_AT.y;
+  const apex = Math.max(0, Math.min(sy, ty) - 2 - randInt(3));
+  const steps = clamp(Math.round(Math.hypot(tx - sx, ty - sy) / 1.6), 8, 22);
+  const cx = (sx + tx) / 2;
+  const cy = apex - 1;
+  const path = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const x = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * cx + t * t * tx;
+    const y = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * cy + t * t * ty;
+    path.push({ x: Math.round(x), y: clamp(Math.round(y), 0, layout.rows - 1) });
+  }
+  return path;
+};
+
+// The capsule cracking open at (cx, cy): { glyph, x, y } per frame.
+const crackFrames = (layout, cx, cy) =>
+  [['()', 0], ['( )', 1], ['\\*/', 1]].map(([glyph, back]) => ({ glyph, x: Math.max(layout.tray.x0, cx - back), y: cy }));
+
+// Then one shard flies to each word: frames, each a list of { glyph, x, y }.
+const shardFrames = (layout, cx, cy, words) => {
+  const shards = words.map((word) => ({ word, glyph: SHARDS[randInt(SHARDS.length)], lift: 1 + randInt(3) }));
+  const steps = 10;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    return shards.map(({ word, glyph, lift }) => {
+      const tx = word.x + Math.floor((word.width - 1) / 2);
+      const x = cx + (tx - cx) * t;
+      const y = cy + (word.y - cy) * t - lift * 4 * t * (1 - t);
+      return { glyph, x: Math.round(x), y: clamp(Math.round(y), 0, layout.rows - 1) };
+    });
+  });
+};
+
+const randomCapsule = () => CAPSULES[randInt(CAPSULES.length)];
+
+// Turns ---------------------------------------------------------------------------
+
+// Capsules come out one at a time; turns made meanwhile wait in
+// state.queued. `dropOne()` returns the words that landed, or null when none
+// fit, which ends the queue. Calls onEgg() as each capsule starts and
+// onLanded(words) once it is down. Returns NOTES.full, or '' when all landed.
+const drainQueue = async (state, dropOne, { onEgg, onLanded } = {}) => {
+  while (state.queued > 0) {
+    state.queued -= 1;
+    state.eggs += 1;
+    onEgg?.();
+    const words = await dropOne();
+    if (!words) {
+      state.eggs -= 1;
+      state.queued = 0;
+      return NOTES.full;
+    }
+    onLanded?.(words);
+  }
+  return '';
+};
+
 
   return {
-    randInt,
-    clamp,
-    sleep,
-    ART,
-    ART_W,
-    ART_H,
-    CAPSULES,
-    SPOKES,
-    WORDS_PER_EGG,
-    MAX_EGGS,
-    minPicks,
-    FRAME_MS,
-    NOTES,
-    countLine,
-    tokenize,
-    buildEntries,
-    sampleWords,
-    bestMatch,
-    shuffleDome,
-    machineRows,
-    Tray,
-    burstPoint,
-    flightPath,
-    crackFrames,
-    shardFrames,
-    randomCapsule,
-    drainQueue,
-  };
-});
-  return module.exports;
+  randInt,
+  clamp,
+  sleep,
+  ART,
+  ART_W,
+  ART_H,
+  CAPSULES,
+  SPOKES,
+  WORDS_PER_EGG,
+  MAX_EGGS,
+  minPicks,
+  FRAME_MS,
+  NOTES,
+  countLine,
+  tokenize,
+  buildEntries,
+  sampleWords,
+  bestMatch,
+  shuffleDome,
+  machineRows,
+  Tray,
+  burstPoint,
+  flightPath,
+  crackFrames,
+  shardFrames,
+  randomCapsule,
+  drainQueue,
+};
 })();
 // engine:end
 

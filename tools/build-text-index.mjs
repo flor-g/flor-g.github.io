@@ -12,26 +12,17 @@
 // Run it after changing papers-data.js, the intro, résumé or footer in
 // index.html, shared.js or gachapon-engine.js.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
+import * as data from '../papers-data.js';
+import { sortByModified, readableFile, isGithubRepo, youtubeId, driveFileUrl, cellWidth, leafHtml } from '../shared.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { sortByModified, readableFile, isGithubRepo, youtubeId, driveFileUrl, cellWidth, leafHtml } = createRequire(
-  import.meta.url
-)('../shared.js');
 const SITE = 'https://flor-g.github.io/';
 const WIDTH = 78;
 const check = process.argv.includes('--check');
 
 const read = (name) => readFileSync(join(ROOT, name), 'utf8');
-
-const data = (() => {
-  const window = {};
-  vm.runInNewContext(read('papers-data.js'), { window });
-  return window;
-})();
 
 // Entries ---------------------------------------------------------------------
 
@@ -332,10 +323,17 @@ indexHtml = fillList(indexHtml, 'projects-slots', projects);
 
 // shared.js and gachapon-engine.js, copied into gachapon.mjs ----------------------------------
 
-// Each file runs inside a function with its own `module`, as Node would run it;
-// the engine's require('./shared.js') gets the copy above it.
-const inline = (name, file, requires = '') =>
-  `const ${name} = (() => {\n  const module = { exports: {} };${requires}\n${read(file).trimEnd()}\n  return module.exports;\n})();`;
+// Each module becomes a function returning what it exports; an import from
+// another copied module reads that module's copy.
+const inline = (name, file) => {
+  let source = read(file).trimEnd();
+  const exported = /\nexport \{([\s\S]*?)\};$/.exec(source);
+  if (!exported) throw new Error(`${file}: must end with one export { … } list`);
+  source = source.slice(0, exported.index);
+  source = source.replace(/^import \{([^}]*)\} from '\.\/shared\.js(?:\?v=\w+)?';$/m, (_, names) => `const {${names}} = SiteShared;`);
+  if (/^(import|export) /m.test(source)) throw new Error(`${file}: only imports from shared.js can be copied`);
+  return `const ${name} = (() => {\n${source}\n\n  return {${exported[1]}};\n})();`;
+};
 const ENGINE = /\/\/ engine:start\n[\s\S]*?\/\/ engine:end/;
 const terminal = read('gachapon.mjs');
 if (!ENGINE.test(terminal)) throw new Error('gachapon.mjs: cannot find engine:start ... engine:end');
@@ -343,7 +341,7 @@ const engine = [
   '// engine:start',
   '// Copied from shared.js and gachapon-engine.js by tools/build-text-index.mjs.',
   inline('SiteShared', 'shared.js'),
-  inline('GachaponEngine', 'gachapon-engine.js', '\n  const require = () => SiteShared;'),
+  inline('GachaponEngine', 'gachapon-engine.js'),
   '// engine:end',
 ].join('\n');
 const gachaponMjs = terminal.replace(ENGINE, () => engine);

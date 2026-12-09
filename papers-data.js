@@ -3,7 +3,7 @@
 // `repo` (optional) is the paper's public code on GitHub; the menus show a
 // GitHub icon linking to it. `parts` (optional) puts several documents under one
 // entry, shown one under another in the viewer and listed in its Contents.
-window.papersDocuments = [
+export const papersDocuments = [
   {
     title: "Prosodic Focus in Speech Tokenization: Disentangling Prosody for Spoken Language Understanding (essay, draft 8)",
     shortTitle: "Prosodic focus in speech tokenization",
@@ -75,7 +75,7 @@ window.papersDocuments = [
 
 // The four entries that used to be Google Docs keep their Doc ids, so old
 // writings.html?doc=… links still open them.
-window.casualWritingDocuments = [
+export const casualWritingDocuments = [
   {
     title: "The Need for a Scale",
     id: "language-reality",
@@ -125,7 +125,7 @@ window.casualWritingDocuments = [
 
 // Projects. Each one is a Markdown page in materials/projects/, shown in projects.html
 // like a paper; `repo` adds the GitHub icon to its menu entry.
-window.projectDocuments = [
+export const projectDocuments = [
   {
     title: "coursework_sync: all my coursework in one place",
     shortTitle: "coursework_sync",
@@ -145,7 +145,7 @@ window.projectDocuments = [
   },
 ];
 
-window.galleryItems = [
+export const galleryItems = [
   {
     title: "All Being Returns",
     id: "1zI6Eoz0OHhpAf_-9y02CYp_vH0O9SkJg",
@@ -197,7 +197,7 @@ window.galleryItems = [
   },
 ];
 
-window.soundGalleryItems = [
+export const soundGalleryItems = [
   {
     title: "Metamorphoses1",
     embedUrl:
