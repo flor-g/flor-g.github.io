@@ -273,7 +273,7 @@ https://flor-g.github.io/index.json
 GitHub https://github.com/flor-g · sg4757@columbia.edu · © 2026 Sicong Gu. All
 rights reserved.
 
-Signature, in ASCII art:
+Signature in ASCII art:
 
 *FFFFFFFFFFF@    *???                  ..OOOOO
 FFF&//////-      \LlL.               . OOOOOOO
