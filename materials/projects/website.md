@@ -8,7 +8,7 @@ Code: [github.com/flor-g/flor-g.github.io](https://github.com/flor-g/flor-g.gith
 
 Each section branches off the page with `\\---`, and opens to list what is inside. Documents open in boxes drawn with `+---+`, and `../` leads back to the home page. The faint flower behind the page is a still frame of a reaction–diffusion pattern, which is a kind of pattern Alan Turing proposed to explain how spots and stripes form in nature.
 
-![The home page, with the Research section open.](website/home.png)
+![The home page as it opens, with Thoughts starting on the gachapon.](website/home.png)
 
 ## gachapon.exe
 

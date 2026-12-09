@@ -1,13 +1,14 @@
 Flora Gu | 顧 思悤
 https://flor-g.github.io/
 
+Hello visitor!
 This is the whole site as plain text. What the links lead to:
   md     prints as text:   curl -s <url>    (formatted: curl -s <url> | glow -)
   pdf    downloads:        curl -O <url>
   gdoc   a Google Doc, opened in a browser
   code   a repository on GitHub
   play   runs in the terminal (needs Node.js 18 or later)
-Section headings start with \---. The same entries, as JSON:
+Section headings start with \---. You can also access the same entries as JSON:
 https://flor-g.github.io/index.json
 
 \--- Visitor's guide

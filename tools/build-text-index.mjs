@@ -274,13 +274,14 @@ const resumeHtml = (indent) => {
 out.push(siteName);
 out.push(SITE);
 out.push('');
+out.push('Hello visitor!');
 out.push('This is the whole site as plain text. What the links lead to:');
 out.push(`  md     prints as text:   curl -s <url>    (formatted: curl -s <url> | glow -)`);
 out.push(`  pdf    downloads:        curl -O <url>`);
 out.push(`  gdoc   a Google Doc, opened in a browser`);
 out.push(`  code   a repository on GitHub`);
 out.push(`  play   runs in the terminal (needs Node.js 18 or later)`);
-out.push(`Section headings start with \\---. The same entries, as JSON:`);
+out.push(`Section headings start with \\---. You can also access the same entries as JSON:`);
 out.push(`${SITE}index.json`);
 
 heading("Visitor's guide");
