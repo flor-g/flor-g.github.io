@@ -1,6 +1,6 @@
 # coursework_sync: all my coursework in one place
 
-My courses post work in four places: Canvas, each course's website, the Ed Discussion forum and email. News about one homework can be spread across all four. coursework_sync checks them every few hours and puts everything in one Notion workspace, with every due date on one Google Calendar. Claude, an AI model, reads the course emails for me and, when I ask, turns lecture slides into notes.
+My courses post work in four places: Canvas, each course's website, the Ed Discussion forum and email. News about one homework can be spread across all four. I do not like to keep track of multiple interfaces on a daily basis, so I made coursework_sync. coursework_sync checks updates on the sources every few hours and puts everything in one Notion workspace, with every due date on one Google Calendar. Claude, an AI model, reads the course emails for me and, when I ask, turns lecture slides into uniformly formatted lecture notes.
 
 Code: [github.com/flor-g/coursework_sync](https://github.com/flor-g/coursework_sync)
 
@@ -22,7 +22,7 @@ Everything about an assignment ends up on its page, whichever platform it came f
 
 ## Email summaries
 
-Claude gives each course email a short title, a category (such as *Deadline change* or *Exam*) and a summary, and links it to the assignments it mentions. If an email gives a different deadline from the one on record, Claude flags it in red rather than changing the date.
+Claude Haiku gives each course email a short title, a category (such as *Deadline change* or *Exam*) and a summary, and links it to the assignments it mentions. If an email gives a different deadline from the one on record, Claude flags it in red rather than changing the date.
 
 ![An email filed by Claude: its title, the category "Deadline change", and a link to Lab 5.](coursework-sync/email-update.png)
 
@@ -30,7 +30,7 @@ Claude gives each course email a short title, a category (such as *Deadline chan
 
 ## Lecture notes from slides
 
-When I ask, Claude rewrites a lecture's slides as notes that read like a textbook, with the original slides still linked on the page.
+When I ask, Claude Opus rewrites a lecture's slides as notes that read like a textbook, with the original slides still linked on the page.
 
 ![The start of notes rewritten from a Data Structures lecture on sorting.](coursework-sync/lecture-notes.png)
 

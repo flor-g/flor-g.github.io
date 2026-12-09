@@ -94,6 +94,11 @@ https://flor-g.github.io/index.json
 
 \--- Projects
 
+     flor-g.github.io: this website
+     12/08/2026
+       md    https://flor-g.github.io/materials/projects/website.md
+       code  https://github.com/flor-g/flor-g.github.io
+
      coursework_sync: all my coursework in one place
      11/13/2026
        md    https://flor-g.github.io/materials/projects/coursework-sync.md

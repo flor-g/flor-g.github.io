@@ -366,7 +366,7 @@ const staticList = (entries) => {
 };
 
 const fillList = (source, id, entries) => {
-  const re = new RegExp(`(<ul class="slots" id="${id}" hidden>)[\\s\\S]*?(</ul>)`);
+  const re = new RegExp(`(<ul class="slots" id="${id}"(?: hidden)?>)[\\s\\S]*?(</ul>)`);
   if (!re.test(source)) throw new Error(`index.html: cannot find <ul id="${id}">`);
   return source.replace(re, (_, open, close) => `${open}\n${staticList(entries)}\n        ${close}`);
 };
