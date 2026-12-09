@@ -1,0 +1,288 @@
+{
+  "site": "https://flor-g.github.io/",
+  "name": "Flora Gu | 顧 思悤",
+  "text": "https://flor-g.github.io/index.txt",
+  "research": [
+    {
+      "title": "Undergrad Thesis (Draft 2): Scalar Resolution under Local Computation: A Free-Energy Predictive-Coding Model of Implicature and Gradable Adjectives",
+      "id": "thesis-draft2",
+      "page": "https://flor-g.github.io/papers.html?doc=thesis-draft2",
+      "shortTitle": "Undergrad thesis: Scalar resolution (Draft 2)",
+      "modified": "2026-11-30",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/thesis/draft2.md",
+          "url": "https://flor-g.github.io/materials/thesis/draft2.md"
+        }
+      ],
+      "repo": "https://github.com/flor-g/pc_scalarResolution"
+    },
+    {
+      "title": "Prosodic Focus in Speech Tokenization: Disentangling Prosody for Spoken Language Understanding (essay, draft 8)",
+      "id": "expressive-prosody",
+      "page": "https://flor-g.github.io/papers.html?doc=expressive-prosody",
+      "shortTitle": "Prosodic focus in speech tokenization",
+      "modified": "2026-11-09",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/papers/expressive-prosody.md",
+          "url": "https://flor-g.github.io/materials/papers/expressive-prosody.md"
+        }
+      ]
+    },
+    {
+      "title": "Geometric or Rank-Based? Evaluating Alternative Distance Metrics and Layer Mixing Methods in Incremental Alternative Sampling for Psycholinguistic Data (with Natasha Luo)",
+      "id": "ias-distance-metrics",
+      "page": "https://flor-g.github.io/papers.html?doc=ias-distance-metrics",
+      "shortTitle": "Geometric or Rank-Based? Distance metrics in IAS",
+      "modified": "2026-05-27",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/papers/ias-distance-metrics.md",
+          "url": "https://flor-g.github.io/materials/papers/ias-distance-metrics.md"
+        }
+      ],
+      "repo": "https://github.com/flor-g/PLIN0072_project_IAS"
+    },
+    {
+      "title": "Ergativity in Mandarin (dis)appearance clauses (CULC20 slides and paper)",
+      "id": "1L1nAFS9wxpufbfw37Zks83JbdM_XBaGk6XVxG4SYO50",
+      "page": "https://flor-g.github.io/papers.html?doc=1L1nAFS9wxpufbfw37Zks83JbdM_XBaGk6XVxG4SYO50",
+      "shortTitle": "Ergativity in Mandarin (dis)appearance clauses",
+      "modified": "2026-04-26",
+      "files": [
+        {
+          "kind": "pdf",
+          "path": "materials/papers/CULC20.pdf",
+          "url": "https://flor-g.github.io/materials/papers/CULC20.pdf",
+          "label": "Slides: High-Absolutive Syntax in Mandarin Existential Sentences (CULC20, Cornell University, April 2026)"
+        },
+        {
+          "kind": "gdoc",
+          "url": "https://docs.google.com/document/d/1L1nAFS9wxpufbfw37Zks83JbdM_XBaGk6XVxG4SYO50/view",
+          "label": "Paper: Ergativity in Mandarin (dis)appearance clauses"
+        }
+      ]
+    },
+    {
+      "title": "Review: The definite DP island in wh-questions and relative clauses",
+      "id": "1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg",
+      "page": "https://flor-g.github.io/papers.html?doc=1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg",
+      "shortTitle": "Review: The definite DP island",
+      "modified": "2026-03-02",
+      "files": [
+        {
+          "kind": "gdoc",
+          "url": "https://docs.google.com/document/d/1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg/view"
+        }
+      ]
+    },
+    {
+      "title": "Does verb-preposition dependence modulate sluicing acceptability in English, and its implications?",
+      "id": "1XJ74uSLC-F_iZ-gyMMiWRoaXrV18KZ3iRG-Fbo2jhG0",
+      "page": "https://flor-g.github.io/papers.html?doc=1XJ74uSLC-F_iZ-gyMMiWRoaXrV18KZ3iRG-Fbo2jhG0",
+      "shortTitle": "Verb–preposition dependence in English sluicing",
+      "modified": "2025-12-07",
+      "files": [
+        {
+          "kind": "gdoc",
+          "url": "https://docs.google.com/document/d/1XJ74uSLC-F_iZ-gyMMiWRoaXrV18KZ3iRG-Fbo2jhG0/view"
+        }
+      ],
+      "repo": "https://github.com/flor-g/VP-dependency-in-sluices"
+    },
+    {
+      "title": "Review: Words Jump-Start Vision: A Label Advantage in Object Recognition",
+      "id": "1tuhHFsVKmIe4eM_2qW_gxG4b5-zmnYKG0IJtq8MErKE",
+      "page": "https://flor-g.github.io/papers.html?doc=1tuhHFsVKmIe4eM_2qW_gxG4b5-zmnYKG0IJtq8MErKE",
+      "shortTitle": "Review: Words Jump-Start Vision",
+      "modified": "2025-11-06",
+      "files": [
+        {
+          "kind": "gdoc",
+          "url": "https://docs.google.com/document/d/1tuhHFsVKmIe4eM_2qW_gxG4b5-zmnYKG0IJtq8MErKE/view"
+        }
+      ]
+    }
+  ],
+  "thoughts": [
+    {
+      "title": "The Need for a Scale",
+      "id": "language-reality",
+      "page": "https://flor-g.github.io/writings.html?doc=language-reality",
+      "modified": "2026-11-15",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/thoughts/language-reality.md",
+          "url": "https://flor-g.github.io/materials/thoughts/language-reality.md"
+        }
+      ]
+    },
+    {
+      "title": "On the Nature of Disability",
+      "id": "autonomy",
+      "page": "https://flor-g.github.io/writings.html?doc=autonomy",
+      "modified": "2026-11-14",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/thoughts/autonomy.md",
+          "url": "https://flor-g.github.io/materials/thoughts/autonomy.md"
+        }
+      ]
+    },
+    {
+      "title": "To Give the Illusion of Free Will",
+      "id": "free-will",
+      "page": "https://flor-g.github.io/writings.html?doc=free-will",
+      "modified": "2026-11-14",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/thoughts/free-will.md",
+          "url": "https://flor-g.github.io/materials/thoughts/free-will.md"
+        }
+      ]
+    },
+    {
+      "title": "Trees 树",
+      "id": "1QWREv_lyamYs3qNbkwL1WUkbdsF7mztK8QatJNmw-HI",
+      "page": "https://flor-g.github.io/writings.html?doc=1QWREv_lyamYs3qNbkwL1WUkbdsF7mztK8QatJNmw-HI",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/thoughts/trees.md",
+          "url": "https://flor-g.github.io/materials/thoughts/trees.md"
+        }
+      ]
+    },
+    {
+      "title": "A Mezzo-soprano's Notes",
+      "id": "1Wz3vyFizfSffXYu4nwGygKt4vMJpiGqKcxmt1JTbh-U",
+      "page": "https://flor-g.github.io/writings.html?doc=1Wz3vyFizfSffXYu4nwGygKt4vMJpiGqKcxmt1JTbh-U",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/thoughts/mezzo-soprano.md",
+          "url": "https://flor-g.github.io/materials/thoughts/mezzo-soprano.md"
+        }
+      ]
+    },
+    {
+      "title": "Maniacs You See Them",
+      "id": "1SEnEkJY8khJ9Eqna2n9wWXnHSbedEhEuK8Y1ev5thUQ",
+      "page": "https://flor-g.github.io/writings.html?doc=1SEnEkJY8khJ9Eqna2n9wWXnHSbedEhEuK8Y1ev5thUQ",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/thoughts/maniacs.md",
+          "url": "https://flor-g.github.io/materials/thoughts/maniacs.md"
+        }
+      ]
+    },
+    {
+      "title": "Four Poems in Classical Chinese 诗四首",
+      "id": "1Qgj9MisBwSL-reeSeubt3BSNhFonu-sloDsuPzfCrNU",
+      "page": "https://flor-g.github.io/writings.html?doc=1Qgj9MisBwSL-reeSeubt3BSNhFonu-sloDsuPzfCrNU",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/thoughts/four-poems.md",
+          "url": "https://flor-g.github.io/materials/thoughts/four-poems.md"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "coursework_sync: all my coursework in one place",
+      "id": "coursework-sync",
+      "page": "https://flor-g.github.io/projects.html?doc=coursework-sync",
+      "shortTitle": "coursework_sync",
+      "modified": "2026-11-13",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/projects/coursework-sync.md",
+          "url": "https://flor-g.github.io/materials/projects/coursework-sync.md"
+        }
+      ],
+      "repo": "https://github.com/flor-g/coursework_sync"
+    },
+    {
+      "title": "Circustreams Studio: mending broken ceramics",
+      "id": "circustreams",
+      "page": "https://flor-g.github.io/projects.html?doc=circustreams",
+      "shortTitle": "Circustreams Studio",
+      "modified": "2025-11-08",
+      "files": [
+        {
+          "kind": "md",
+          "path": "materials/projects/circustreams.md",
+          "url": "https://flor-g.github.io/materials/projects/circustreams.md"
+        }
+      ]
+    }
+  ],
+  "resume": "https://flor-g.github.io/resume.pdf",
+  "sounds": [
+    {
+      "title": "Metamorphoses1",
+      "url": "https://www.youtube.com/watch?v=M3LbR33WUjA"
+    },
+    {
+      "title": "Metamorphoses2",
+      "url": "https://www.youtube.com/watch?v=ok95zISa10s"
+    },
+    {
+      "title": "BachPrelude1",
+      "url": "https://www.youtube.com/watch?v=v2etCKVbJ3k"
+    }
+  ],
+  "gallery": [
+    {
+      "title": "All Being Returns",
+      "url": "https://drive.google.com/file/d/1zI6Eoz0OHhpAf_-9y02CYp_vH0O9SkJg/view",
+      "transcription": "南",
+      "description": "This is the first character of the phrase 南無阿彌陀佛 (May all return to Amitābha). Wall of Lingfeng temple(靈峰寺)"
+    },
+    {
+      "title": "Anji_1",
+      "url": "https://drive.google.com/file/d/136V_imvCUuwIbIFo5-CHsufLbi2HzSAq/view",
+      "description": "Inside Lingfeng temple(靈峰寺)"
+    },
+    {
+      "title": "Anji_2",
+      "url": "https://drive.google.com/file/d/1YNOtOHJn_9Vc3m3sH_EPZjjNCkhRrdRm/view",
+      "transcription": "安且吉兮",
+      "description": "peaceful(an/安) and pleasant(ji/吉). Lingfeng temple(靈峰寺)."
+    },
+    {
+      "title": "Beijing_2",
+      "url": "https://drive.google.com/file/d/1Y5UHiarCOl9QgpaI007B2s7S1c83qHL3/view",
+      "transcription": "彩灯高照平安[] 春日祥和幸福年"
+    },
+    {
+      "title": "Beijing_1",
+      "url": "https://drive.google.com/file/d/1Aw7vM9sWiwESIP5EbBh3xhcaigRs41km/view",
+      "transcription": "家庭装（修）刮腻子刷漆，水电  室内打阁楼定做  定做断桥铝门窗，做  贴墙地砖，先施工后[]款  电话"
+    },
+    {
+      "title": "Beijing_3",
+      "url": "https://drive.google.com/file/d/1o4lYu0iQZm1xihZ4ysaFr2MMAMDoyXbz/view",
+      "transcription": "大早市",
+      "description": "Grand morning market."
+    },
+    {
+      "title": "Hangzhou_1",
+      "url": "https://drive.google.com/file/d/1OUb-D_88QU_b-VeTSwS30c2S2Dkaw0xV/view",
+      "transcription": "民國二十五年五月[]吉立  堇阝县弟子陈茂生[]子祥斌重修",
+      "description": "Pleasantly established on the 25th year of Republican era  堇阝county's youth Chen Mao Sheng [] Xiang Bin renovated."
+    }
+  ],
+  "gachapon": "https://flor-g.github.io/gachapon.mjs"
+}

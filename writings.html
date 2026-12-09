@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+<!-- Written by tools/build-text-index.mjs from tools/templates/document-page.html; edit that file. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Thoughts</title>
-    <link rel="stylesheet" href="styles.css?v=20261224" />
+    <link rel="stylesheet" href="css/styles.css?v=eed4c18edc" />
   </head>
   <body class="document-page writings-page" data-documents-key="casualWritingDocuments">
     <div class="doc-layout">
@@ -30,7 +31,7 @@
         <p class="doc-ink" aria-hidden="true">|</p>
 
         <div class="ascii-box viewer-box">
-          <div class="ascii-rule" aria-hidden="true"><i></i></div>
+          <div class="ascii-rule" aria-hidden="true"></div>
           <div class="ascii-box-body">
             <iframe
               id="document-viewer"
@@ -40,7 +41,7 @@
               allow="fullscreen"
             ></iframe>
           </div>
-          <div class="ascii-rule" aria-hidden="true"><i></i></div>
+          <div class="ascii-rule" aria-hidden="true"></div>
         </div>
       </main>
     </div>
@@ -49,7 +50,7 @@
       <div class="gallery-main">
         <div class="gallery-viewer" id="gallery-viewer" hidden>
           <div class="ascii-box">
-            <div class="ascii-rule" aria-hidden="true"><i></i></div>
+            <div class="ascii-rule" aria-hidden="true"></div>
             <div class="ascii-box-body">
               <div class="gallery-stage">
                 <div class="gallery-frame">
@@ -68,7 +69,7 @@
                 </div>
               </div>
             </div>
-            <div class="ascii-rule" aria-hidden="true"><i></i></div>
+            <div class="ascii-rule" aria-hidden="true"></div>
           </div>
           <p class="gallery-caption" id="gallery-caption" hidden></p>
         </div>
@@ -86,7 +87,24 @@
       </aside>
     </section>
 
-    <script src="papers-data.js?v=20261209"></script>
-    <script src="site.js?v=20261221"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "./data/papers-data.js": "./data/papers-data.js?v=4a0dc764c9",
+          "./js/contents.js": "./js/contents.js?v=28a5046eed",
+          "./js/document-page.js": "./js/document-page.js?v=b186bc4bed",
+          "./js/gachapon-engine.js": "./js/gachapon-engine.js?v=0f1d4930c5",
+          "./js/gachapon.js": "./js/gachapon.js?v=6d76338103",
+          "./js/gallery.js": "./js/gallery.js?v=e9ceb2f855",
+          "./js/home.js": "./js/home.js?v=7d16c0f3d9",
+          "./js/markdown.js": "./js/markdown.js?v=33d65d2708",
+          "./js/reader-messages.js": "./js/reader-messages.js?v=362f51548b",
+          "./js/reader.js": "./js/reader.js?v=afe0a11e0f",
+          "./js/resume.js": "./js/resume.js?v=b4bad7956f",
+          "./js/shared.js": "./js/shared.js?v=892ef011da"
+        }
+      }
+    </script>
+    <script type="module" src="js/site.js?v=54622baa8c"></script>
   </body>
 </html>
