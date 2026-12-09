@@ -1,15 +1,19 @@
 (function () {
-  const hasValidDocId = (id) => {
-    if (!id && id !== 0) {
-      return false;
-    }
-
-    return !String(id).startsWith('REPLACE_WITH');
-  };
-
-  // Only Markdown files hosted on this site, e.g. "materials/thesis/draft2.md".
-  const isLocalMarkdownPath = (path) =>
-    typeof path === 'string' && /^[\w-]+(\/[\w.-]+)*\.md$/.test(path) && !path.includes('..');
+  const {
+    hasValidDocId,
+    isLocalMarkdownPath,
+    sortByModified,
+    formatShortDate,
+    embedSrc: getDocumentEmbedSrc,
+    driveFileUrl,
+    escapeHtml,
+    repoLinkHtml,
+    leafHtml,
+    el,
+    asciiRule,
+    disclosure,
+    markChinese,
+  } = window.SiteShared;
 
   // Discourage copying text from the site. This is not real protection: the
   // files are public, and embedded Google Docs (other origins) are unaffected.
@@ -21,113 +25,14 @@
 
   disableCopying();
 
-  // `modified` is an ISO date ("2026-10-01"). Newest first; undated entries keep
-  // their original order after the dated ones.
-  const sortByModified = (documents) =>
-    documents
-      .map((doc, index) => ({ doc, index }))
-      .sort((a, b) => {
-        const da = a.doc.modified || '';
-        const db = b.doc.modified || '';
-        if (da !== db) {
-          if (!da) return 1;
-          if (!db) return -1;
-          return da < db ? 1 : -1;
-        }
-        return a.index - b.index;
-      })
-      .map(({ doc }) => doc);
-
-  // "2026-11-09" -> "11/09/2026"; undated documents show blanks.
-  const formatShortDate = (iso) => {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-    return match ? `${match[2]}/${match[3]}/${match[1]}` : '--/--/----';
-  };
-
-  const googleWorkspacePreviewPaths = {
-    gdoc: 'document',
-    gsheet: 'spreadsheets',
-    gslide: 'presentation',
-  };
-
-  const googleWorkspaceMimePreviewPaths = {
-    'application/vnd.google-apps.document': 'document',
-    'application/vnd.google-apps.spreadsheet': 'spreadsheets',
-    'application/vnd.google-apps.presentation': 'presentation',
-  };
-
-  const getDocumentEmbedSrc = (doc) => {
-    if (!doc || !hasValidDocId(doc.id)) {
-      return null;
-    }
-
-    if (doc.embedUrl) {
-      return doc.embedUrl;
-    }
-
-    const typeKey = typeof doc.type === 'string' ? doc.type.toLowerCase() : '';
-
-    if (typeKey === 'markdown') {
-      return isLocalMarkdownPath(doc.src) ? `reader.html?src=${encodeURIComponent(doc.src)}` : null;
-    }
-
-    // A PDF hosted on this site, shown in the browser's own PDF viewer.
-    if (typeKey === 'pdf') {
-      return typeof doc.src === 'string' && /^[\w-]+(\/[\w.-]+)*\.pdf$/.test(doc.src) ? `${doc.src}#navpanes=0` : null;
-    }
-    const workspacePath = googleWorkspacePreviewPaths[typeKey];
-
-    if (workspacePath) {
-      return `https://docs.google.com/${workspacePath}/d/${encodeURIComponent(doc.id)}/preview`;
-    }
-
-    const mimePath = doc.mimeType ? googleWorkspaceMimePreviewPaths[doc.mimeType] : undefined;
-    if (mimePath) {
-      return `https://docs.google.com/${mimePath}/d/${encodeURIComponent(doc.id)}/preview`;
-    }
-
-    const documentUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(doc.id)}`;
-    return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(documentUrl)}`;
-  };
-
-  // A GitHub icon linking to a paper's code. It sits beside the menu entry
-  // rather than inside it, since a link cannot contain another link or button.
-  const GITHUB_MARK_PATH =
-    'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z';
-
+  // A GitHub icon beside a menu entry, linking to the entry's code.
   const appendRepoLink = (item, doc) => {
-    if (typeof doc?.repo !== 'string' || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(doc.repo)) {
+    const html = repoLinkHtml(doc?.repo, doc?.shortTitle || doc?.title);
+    if (!html) {
       return;
     }
-    const link = document.createElement('a');
-    link.className = 'repo-link';
-    link.href = doc.repo;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.title = 'Code on GitHub';
-    link.setAttribute('aria-label', `Code on GitHub: ${doc.shortTitle || doc.title}`);
-
-    const svgNs = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNs, 'svg');
-    svg.setAttribute('viewBox', '0 0 16 16');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    const path = document.createElementNS(svgNs, 'path');
-    path.setAttribute('d', GITHUB_MARK_PATH);
-    svg.appendChild(path);
-    link.appendChild(svg);
-
     item.classList.add('has-repo');
-    item.appendChild(link);
-  };
-
-  // Marks a link that leaves the site.
-  const createExternalMark = () => {
-    const mark = document.createElement('span');
-    mark.className = 'leaf-ext';
-    mark.setAttribute('aria-hidden', 'true');
-    mark.textContent = '↗';
-    return mark;
+    item.insertAdjacentHTML('beforeend', html);
   };
 
   // Résumé (home page): an entry with more than two bullets shows its first
@@ -144,20 +49,19 @@
       hidden.forEach((item) => item.classList.add('cv-more'));
       entry.classList.add('is-collapsible');
 
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'cv-toggle';
+      const toggle = el('button', { className: 'cv-toggle', type: 'button' });
       list.after(toggle);
 
-      const setOpen = (open) => {
-        entry.classList.toggle('is-open', open);
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.textContent = open ? '[less]' : `[+${hidden.length} more]`;
-      };
-      setOpen(false);
+      const setOpen = disclosure(toggle, null, {
+        apply: (open) => {
+          entry.classList.toggle('is-open', open);
+          toggle.textContent = open ? '[less]' : `[+${hidden.length} more]`;
+        },
+      });
 
+      // The rest of the entry works as the button too, except its links.
       entry.addEventListener('click', (event) => {
-        if (event.target.closest('a')) {
+        if (event.target.closest('a, .cv-toggle')) {
           return;
         }
         setOpen(!entry.classList.contains('is-open'));
@@ -177,9 +81,7 @@
         return;
       }
 
-      const fragment = document.createDocumentFragment();
-
-      documents.forEach((doc) => {
+      const items = documents.map((doc) => {
         let href = null;
 
         if (doc && typeof doc.url === 'string' && doc.url.trim()) {
@@ -192,46 +94,20 @@
         }
 
         if (!href) {
-          return;
+          return '';
         }
 
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.className = 'leaf';
-
-        const branch = document.createElement('span');
-        branch.className = 'branch';
-        branch.setAttribute('aria-hidden', 'true');
-
-        const label = document.createElement('span');
-        label.className = 'leaf-label';
-        label.textContent = doc.shortTitle || doc.title;
-
-        link.href = href;
-        if (doc.shortTitle) {
-          link.title = doc.title;
-        } else if (doc.description) {
-          link.title = doc.description;
-        }
-
-        if (targetPage && href.startsWith(`${targetPage}?`) && hasValidDocId(doc.id)) {
-          link.setAttribute('data-doc-id', doc.id);
-        }
-
-        if (doc.url && /^https?:/i.test(doc.url)) {
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          // A non-breaking space keeps the arrow on the line with the last word.
-          label.append(' ', createExternalMark());
-        }
-
-        link.append(branch, label);
-        item.appendChild(link);
-        appendRepoLink(item, doc);
-        fragment.appendChild(item);
+        return leafHtml({
+          href,
+          label: doc.shortTitle || doc.title,
+          title: doc.shortTitle ? doc.title : doc.description,
+          docId: targetPage && href.startsWith(`${targetPage}?`) ? doc.id : undefined,
+          external: Boolean(doc.url && /^https?:/i.test(doc.url)),
+          repo: doc.repo,
+        });
       });
 
-      slotsElement.replaceChildren(fragment);
+      slotsElement.innerHTML = items.join('');
     };
 
     populateSlots(
@@ -263,52 +139,26 @@
       }
 
       // The button's own text names the section; aria-expanded carries the state.
-      const syncButtonState = (expanded) => {
-        button.setAttribute('aria-expanded', String(expanded));
-        slots.hidden = !expanded;
-      };
-
-      const initialExpanded = button.getAttribute('aria-expanded');
-      syncButtonState(initialExpanded === 'false' ? false : true);
-
-      button.addEventListener('click', () => {
-        const expanded = button.getAttribute('aria-expanded') === 'true';
-        syncButtonState(!expanded);
-      });
+      disclosure(button, slots, { open: button.getAttribute('aria-expanded') !== 'false' });
     });
   };
 
   const buildFolderItem = (doc) => {
-    const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'folder-item';
+    const button = el(
+      'button',
+      { className: 'folder-item', type: 'button', attrs: { 'aria-current': 'false' } },
+      el('span', { className: 'branch', decorative: true }),
+      el('span', { className: 'folder-label', text: doc.shortTitle || doc.title })
+    );
     if (doc.shortTitle) {
       button.title = doc.title;
     }
     if (doc.id !== undefined) {
       button.dataset.docId = doc.id;
     }
-    button.setAttribute('aria-current', 'false');
-
-    const branch = document.createElement('span');
-    branch.className = 'branch';
-    branch.setAttribute('aria-hidden', 'true');
-
-    const label = document.createElement('span');
-    label.className = 'folder-label';
-    label.textContent = doc.shortTitle || doc.title;
-
-    button.append(branch, label);
-    item.appendChild(button);
+    const item = el('li', {}, button);
     appendRepoLink(item, doc);
     return { item, button };
-  };
-
-  // Opens or closes a list from its caret button.
-  const setExpanded = (button, list, expanded) => {
-    button.setAttribute('aria-expanded', String(expanded));
-    list.hidden = !expanded;
   };
 
   const initDocumentPage = ({ documents, viewerId, listId, urlParam = 'doc' }) => {
@@ -345,17 +195,16 @@
     let partNodes = [];
 
     // On narrow screens the folder list folds away under "../Name >".
-    const setFolderOpen = (open) => {
-      if (!folder) {
-        return;
-      }
-      folder.dataset.open = String(open);
-      folderToggle?.setAttribute('aria-expanded', String(open));
-    };
+    const setFolderOpen =
+      folder && folderToggle
+        ? disclosure(folderToggle, null, {
+            apply: (open) => {
+              folder.dataset.open = String(open);
+            },
+          })
+        : () => {};
 
-    folderToggle?.addEventListener('click', () => {
-      setFolderOpen(folder.dataset.open !== 'true');
-    });
+    const setContentsOpen = contentsToggle && contentsList ? disclosure(contentsToggle, contentsList) : () => {};
 
     const showModified = (doc) => {
       if (modifiedLabel) {
@@ -369,9 +218,7 @@
       }
       contents.hidden = true;
       contentsList.replaceChildren();
-      if (contentsToggle) {
-        setExpanded(contentsToggle, contentsList, false);
-      }
+      setContentsOpen(false);
     };
 
     const scrollViewerTo = (id) => {
@@ -379,24 +226,15 @@
     };
 
     const buildContentsEntry = (heading, onSelect = () => scrollViewerTo(heading.id)) => {
-      const item = document.createElement('li');
-      const row = document.createElement('div');
-      row.className = 'toc-row';
-
-      const link = document.createElement('button');
-      link.type = 'button';
-      link.className = 'toc-link';
-      const branch = document.createElement('span');
-      branch.className = 'branch';
-      branch.setAttribute('aria-hidden', 'true');
-      const label = document.createElement('span');
-      label.className = 'toc-label';
-      label.textContent = heading.text;
-      link.append(branch, label);
+      const link = el(
+        'button',
+        { className: 'toc-link', type: 'button' },
+        el('span', { className: 'branch', decorative: true }),
+        el('span', { className: 'toc-label', text: heading.text })
+      );
       link.addEventListener('click', onSelect);
-
-      row.appendChild(link);
-      item.appendChild(row);
+      const row = el('div', { className: 'toc-row' }, link);
+      const item = el('li', {}, row);
       return { item, row };
     };
 
@@ -431,23 +269,13 @@
         const { item, row } = buildContentsEntry(heading);
 
         if (subsections.length) {
-          const sub = document.createElement('ul');
-          sub.className = 'toc-sub';
-          sub.hidden = true;
-          subsections.forEach((subheading) => sub.appendChild(buildContentsEntry(subheading).item));
-
-          const caret = document.createElement('button');
-          caret.type = 'button';
-          caret.className = 'toc-caret';
-          caret.setAttribute('aria-label', `Subsections of ${heading.text}`);
-          caret.setAttribute('aria-expanded', 'false');
-          const caretMark = document.createElement('span');
-          caretMark.className = 'caret';
-          caretMark.setAttribute('aria-hidden', 'true');
-          caret.appendChild(caretMark);
-          caret.addEventListener('click', () => {
-            setExpanded(caret, sub, caret.getAttribute('aria-expanded') !== 'true');
-          });
+          const sub = el('ul', { className: 'toc-sub' }, ...subsections.map((subheading) => buildContentsEntry(subheading).item));
+          const caret = el(
+            'button',
+            { className: 'toc-caret', type: 'button', attrs: { 'aria-label': `Subsections of ${heading.text}` } },
+            el('span', { className: 'caret', decorative: true })
+          );
+          disclosure(caret, sub);
 
           row.appendChild(caret);
           item.appendChild(sub);
@@ -457,6 +285,7 @@
       });
 
       contentsList.replaceChildren(fragment);
+      markChinese(contentsList);
       contents.hidden = false;
     };
 
@@ -472,36 +301,14 @@
       );
       contentsList.replaceChildren(...items);
       contents.hidden = false;
-      if (contentsToggle) {
-        setExpanded(contentsToggle, contentsList, true);
-      }
+      setContentsOpen(true);
     };
 
     const buildViewerBox = (src, title) => {
-      const rule = () => {
-        const line = document.createElement('div');
-        line.className = 'ascii-rule';
-        line.setAttribute('aria-hidden', 'true');
-        line.appendChild(document.createElement('i'));
-        return line;
-      };
-      const frame = document.createElement('iframe');
-      frame.className = 'document-viewer';
-      frame.title = title;
-      frame.allow = 'fullscreen';
-      frame.src = src;
-      const body = document.createElement('div');
-      body.className = 'ascii-box-body';
-      body.appendChild(frame);
-      const box = document.createElement('div');
-      box.className = 'ascii-box viewer-box';
-      box.append(rule(), body, rule());
-      return box;
+      const frame = el('iframe', { className: 'document-viewer', title, allow: 'fullscreen', src });
+      const body = el('div', { className: 'ascii-box-body' }, frame);
+      return el('div', { className: 'ascii-box viewer-box' }, asciiRule(), body, asciiRule());
     };
-
-    contentsToggle?.addEventListener('click', () => {
-      setExpanded(contentsToggle, contentsList, contentsToggle.getAttribute('aria-expanded') !== 'true');
-    });
 
     // reader.html reports its headings once a Markdown document has rendered.
     window.addEventListener('message', (event) => {
@@ -567,10 +374,7 @@
         parts[0].box = viewer.closest('.viewer-box') || viewer;
         let anchor = parts[0].box;
         parts.slice(1).forEach((entry) => {
-          const bar = document.createElement('p');
-          bar.className = 'doc-ink';
-          bar.setAttribute('aria-hidden', 'true');
-          bar.textContent = '|';
+          const bar = el('p', { className: 'doc-ink', text: '|', decorative: true });
           entry.box = buildViewerBox(entry.src, entry.label);
           anchor.after(bar, entry.box);
           anchor = entry.box;
@@ -689,7 +493,7 @@
       }
 
       if (hasValidDocId(item.id)) {
-        return `https://drive.google.com/file/d/${encodeURIComponent(item.id)}/preview`;
+        return driveFileUrl(item.id, 'preview');
       }
 
       return null;
@@ -739,6 +543,8 @@
         galleryCaptionEl.textContent = captionText;
         galleryCaptionEl.hidden = !captionText;
       }
+      markChinese(galleryDescriptionPanel);
+      markChinese(galleryCaptionEl);
 
       if (galleryIframe) {
         if (embedSrc) {
@@ -801,10 +607,7 @@
     }
 
     const showStatus = (message) => {
-      const status = document.createElement('p');
-      status.className = 'reader-status';
-      status.textContent = message;
-      content.replaceChildren(status);
+      content.replaceChildren(el('p', { className: 'reader-status', text: message }));
     };
 
     const src = new URLSearchParams(window.location.search).get('src');
@@ -827,9 +630,7 @@
 
     const renderMath = (tex, displayMode) => {
       if (!window.katex) {
-        const code = document.createElement('code');
-        code.textContent = tex;
-        return code.outerHTML;
+        return `<code>${escapeHtml(tex)}</code>`;
       }
       return window.katex.renderToString(tex, { displayMode, throwOnError: false });
     };
@@ -838,6 +639,7 @@
     const baseUrl = src.includes('/') ? src.slice(0, src.lastIndexOf('/') + 1) : '';
     const { html, headings } = window.renderMarkdown(markdown, { renderMath, baseUrl });
     content.innerHTML = html;
+    markChinese(content);
 
     const title = content.querySelector('h1');
     if (title) {
@@ -893,6 +695,7 @@
             `<li class="reader-toc-level-${heading.level}"><a href="#${heading.id}">${heading.html}</a></li>`
         )
         .join('');
+      markChinese(tocList);
       tocNav.hidden = false;
     }
 
@@ -955,4 +758,7 @@
       });
     }
   });
+
+  // Runs after the handler above has built the lists and menus.
+  document.addEventListener('DOMContentLoaded', () => markChinese(document.body));
 })();

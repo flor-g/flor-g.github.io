@@ -1,0 +1,280 @@
+Flora Gu | 顧 思悤
+https://flor-g.github.io/
+
+This is the whole site as plain text. What the links lead to:
+  md     prints as text:   curl -s <url>    (formatted: curl -s <url> | glow -)
+  pdf    downloads:        curl -O <url>
+  gdoc   a Google Doc, opened in a browser
+  code   a repository on GitHub
+  play   runs in the terminal (needs Node.js 18 or later)
+Section headings start with \---. The same entries, as JSON:
+https://flor-g.github.io/index.json
+
+\--- Visitor's guide
+
+     Hello there! I am Flora and this is an archive of me. If you are
+     interested in my trajectory of thought, you are more than welcome to make
+     yourself at home here. This site is still in construction, so please
+     excuse the mess. If you are not too interested in the ambiguous part of
+     me, I totally feel you---my résumé is at the bottom of this page.
+
+\--- Research
+
+     Undergrad Thesis (Draft 2): Scalar Resolution under Local Computation: A
+     Free-Energy Predictive-Coding Model of Implicature and Gradable
+     Adjectives
+     11/30/2026
+       md    https://flor-g.github.io/materials/thesis/draft2.md
+       code  https://github.com/flor-g/pc_scalarResolution
+
+     Prosodic Focus in Speech Tokenization: Disentangling Prosody for Spoken
+     Language Understanding (essay, draft 8)
+     11/09/2026
+       md    https://flor-g.github.io/materials/papers/expressive-prosody.md
+
+     Geometric or Rank-Based? Evaluating Alternative Distance Metrics and
+     Layer Mixing Methods in Incremental Alternative Sampling for
+     Psycholinguistic Data (with Natasha Luo)
+     05/27/2026
+       md    https://flor-g.github.io/materials/papers/ias-distance-metrics.md
+       code  https://github.com/flor-g/PLIN0072_project_IAS
+
+     Ergativity in Mandarin (dis)appearance clauses (CULC20 slides and paper)
+     04/26/2026
+       - Slides: High-Absolutive Syntax in Mandarin Existential Sentences
+         (CULC20, Cornell University, April 2026)
+         pdf   https://flor-g.github.io/materials/papers/CULC20.pdf
+       - Paper: Ergativity in Mandarin (dis)appearance clauses
+         gdoc  https://docs.google.com/document/d/1L1nAFS9wxpufbfw37Zks83JbdM_XBaGk6XVxG4SYO50/view
+
+     Review: The definite DP island in wh-questions and relative clauses
+     03/02/2026
+       gdoc  https://docs.google.com/document/d/1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg/view
+
+     Does verb-preposition dependence modulate sluicing acceptability in
+     English, and its implications?
+     12/07/2025
+       gdoc  https://docs.google.com/document/d/1XJ74uSLC-F_iZ-gyMMiWRoaXrV18KZ3iRG-Fbo2jhG0/view
+       code  https://github.com/flor-g/VP-dependency-in-sluices
+
+     Review: Words Jump-Start Vision: A Label Advantage in Object Recognition
+     11/06/2025
+       gdoc  https://docs.google.com/document/d/1tuhHFsVKmIe4eM_2qW_gxG4b5-zmnYKG0IJtq8MErKE/view
+
+\--- Thoughts
+
+     gachapon.exe: turn the crank for words from these pieces, then
+     guess which piece they came from
+       play  curl -O https://flor-g.github.io/gachapon.mjs && node gachapon.mjs
+             (with a screen reader: node gachapon.mjs --plain)
+
+     The Need for a Scale
+     11/15/2026
+       md    https://flor-g.github.io/materials/thoughts/language-reality.md
+
+     On the Nature of Disability
+     11/14/2026
+       md    https://flor-g.github.io/materials/thoughts/autonomy.md
+
+     To Give the Illusion of Free Will
+     11/14/2026
+       md    https://flor-g.github.io/materials/thoughts/free-will.md
+
+     Trees 树
+       md    https://flor-g.github.io/materials/thoughts/trees.md
+
+     A Mezzo-soprano's Notes
+       md    https://flor-g.github.io/materials/thoughts/mezzo-soprano.md
+
+     Maniacs You See Them
+       md    https://flor-g.github.io/materials/thoughts/maniacs.md
+
+     Four Poems in Classical Chinese 诗四首
+       md    https://flor-g.github.io/materials/thoughts/four-poems.md
+
+\--- Projects
+
+     coursework_sync: all my coursework in one place
+     11/13/2026
+       md    https://flor-g.github.io/materials/projects/coursework-sync.md
+       code  https://github.com/flor-g/coursework_sync
+
+     Circustreams Studio: mending broken ceramics
+     11/08/2025
+       md    https://flor-g.github.io/materials/projects/circustreams.md
+
+\--- Résumé
+
+     pdf   https://flor-g.github.io/resume.pdf
+
+     Sicong (Flora) Gu
+     sg4757@columbia.edu | github.com/flor-g
+     Columbia computer science student and linguist with experience in prompt
+     design, multi-agent LLM workflows, and transformer models.
+
+     EDUCATION
+     Columbia University, Fu Foundation School of Engineering and Applied
+     Science
+       New York City, NY, USA
+     MS in Computer Science, expected completion June 2028  May 2026 - Present
+
+     University College London, Faculty of Brain Sciences, Dept. of
+     Linguistics
+       London, UK
+     BA Linguistics (Hons)                               September 2023 - 2026
+       - Thesis: “Scalar Resolution under Local Computation: A Free-Energy
+         Predictive-Coding Model of Implicature and Gradable Adjectives.”
+         Supervisor: Prof. Yasutada Sudo. Submitted September 2026; awaiting
+         grade.
+       - Relevant coursework: Computational and Neural Linguistics; Formal
+         Semantics; Generative Syntax; Discrete Mathematics.
+
+     RESEARCH AND TECHNICAL EXPERIENCE
+     Modelling Scalar Inference through Predictive Coding
+       Dept. of Linguistics, UCL, London, UK
+     Undergraduate Thesis Researcher | Supervisor: Prof. Yasutada Sudo
+       2025-2026
+       - Built a custom PyTorch simulation with numerical quadrature,
+         gradient-based inference, and closed-form stationary solutions.
+       - Established convergence and stability properties, and validated the
+         implementation with 15 specification checks, including fixed-point
+         identities, finite-difference gradients, Hessian analysis, grid
+         refinement, and independent numerical verification.
+       - Evaluated the model against published gradable-adjective judgment
+         data from Xiang et al. (2022), obtaining R² = 0.993 for the
+         maximum-adjective class while identifying and analyzing systematic
+         misfit in the minimum-adjective class.
+       - Demonstrated that the implemented architecture can produce
+         scalar-implicature and endpoint-oriented interpretation patterns
+         without explicit within-trial competition among alternative
+         utterances, subject to stated model assumptions and boundary
+         conditions.
+
+     Transformer Representations and Psycholinguistic Prediction
+       Dept. of Linguistics, UCL, London, UK
+     Computational linguistics research project | Coauthor: Natasha Luo |
+     Supervisor: Prof. Mario Giulianelli
+       2026
+       - Tested five distance metrics across 13 GPT-2 Small layers to predict
+         reading times and N400/P600 via incremental alternative sampling.
+       - Wrote zsh/Bash scripts to automate local GPT-2 inference and
+         representation extraction with PyTorch’s Apple Metal (MPS) backend;
+         compared models through regression analyses in R, using change in
+         adjusted R² beyond control variables.
+       - Found that Spearman rank distance most consistently improved
+         reading-time prediction; output-level mixing improved mean model fit
+         over embedding-level mixing, although the strongest single-layer
+         model remained best overall.
+       - Presented at ULAB XVI, York, April 2026; forthcoming in the ULAB 2026
+         proceedings. Code: github.com/flor-g/PLIN0072_project_IAS
+
+     Guangdong Laboratory of Artificial Intelligence and Digital Economy
+       Shenzhen, China
+     SWE Intern                                     July 2025 - September 2025
+       - Redesigned a real-time clinical documentation assistant from a
+         single-agent system into a multi-agent LLM workflow, with agents for
+         transcript disambiguation, case drafting, and clinical review, and
+         designed and optimized each agent’s prompts and responsibilities.
+       - Refined prompts and edit-alignment constraints to reduce unsupported
+         or reintroduced content across repeated updates.
+       - Implemented regex-based tracking of clinician edits across turns and
+         a conditional final-step agent that preserves detected edits.
+       - Built a FastAPI microservice with Pydantic schemas, JSON and
+         server-sent event streaming, and a Qwen-14B inference endpoint.
+       - Contributed the workflow to a clinical documentation system deployed
+         at HKU-Shenzhen Hospital, with deployment led by others.
+
+     Department of Linguistics, University College London           London, UK
+     Research Apprentice | PI: Prof. Klaus Abels
+       September 2024 - January 2025
+       - Built an object-oriented Python stimulus compiler automating
+         syntactic variants and wh-phrases for a 4 x 2 x 2 sluicing design.
+       - Curated stimuli, ran British National Corpus controls, and specified
+         a mixed-effects analysis plan; ended before participant recruitment.
+
+     SELECTED CONFERENCE PRESENTATIONS
+       - Gu, S. “Another Way to Wonky Worlds: Prior Precision Learning in
+         Scalar Inference via the Free-Energy Principle.” SLUgS, University of
+         California, Berkeley, April 2026.
+       - Gu, S. “High-Absolutive Syntax in Mandarin Existential Sentences.”
+         CULC20, Cornell University, April 2026.
+
+     TEACHING AND MENTORING
+     Circustreams Studio Ltd.                                       London, UK
+     Cofounder and Course Instructor                  September 2024 - Present
+       - Designed, marketed, and taught two five-session introductory kintsugi
+         courses that generated GBP 2,500 in pre-tax revenue.
+
+     Resources for Autism                                           London, UK
+     Volunteer Mentor                              September 2024 - March 2025
+       - Provided weekly one-on-one mentorship to a neurodivergent adult
+         facing long-term unemployment.
+
+     TECHNICAL SKILLS
+     Prompting and LLM tools: Prompt engineering, multi-agent orchestration,
+       JSON prompt templates, Hugging Face Transformers
+     Programming: Python, R, Java, JavaScript, Bash/zsh, HTML/CSS; C and Unix
+       systems programming (in progress)
+     ML and evaluation: PyTorch, NumPy, Pandas, SciPy, Matplotlib, NLTK;
+       mixed-effects regression, sensitivity analysis, experimental design
+     Software and APIs: FastAPI, Pydantic, OpenAI-compatible APIs, server-sent
+       event streaming, requests/httpx, Git, LaTeX, Gorilla
+     Languages: English, Mandarin, Latin, Classical Greek, Classical Chinese
+
+\--- Sounds I Made
+
+     Metamorphoses1   https://www.youtube.com/watch?v=M3LbR33WUjA
+     Metamorphoses2   https://www.youtube.com/watch?v=ok95zISa10s
+     BachPrelude1     https://www.youtube.com/watch?v=v2etCKVbJ3k
+
+\--- Gallery (photographs, shown on the Thoughts page)
+
+     All Being Returns
+       text: 南
+       This is the first character of the phrase 南無阿彌陀佛 (May all return
+       to Amitābha). Wall of Lingfeng temple(靈峰寺)
+       https://drive.google.com/file/d/1zI6Eoz0OHhpAf_-9y02CYp_vH0O9SkJg/view
+
+     Anji_1
+       Inside Lingfeng temple(靈峰寺)
+       https://drive.google.com/file/d/136V_imvCUuwIbIFo5-CHsufLbi2HzSAq/view
+
+     Anji_2
+       text: 安且吉兮
+       peaceful(an/安) and pleasant(ji/吉). Lingfeng temple(靈峰寺).
+       https://drive.google.com/file/d/1YNOtOHJn_9Vc3m3sH_EPZjjNCkhRrdRm/view
+
+     Beijing_2
+       text: 彩灯高照平安[] 春日祥和幸福年
+       https://drive.google.com/file/d/1Y5UHiarCOl9QgpaI007B2s7S1c83qHL3/view
+
+     Beijing_1
+       text: 家庭装（修）刮腻子刷漆，水电 室内打阁楼定做 定做断桥铝门窗，做
+             贴墙地砖，先施工后[]款 电话
+       https://drive.google.com/file/d/1Aw7vM9sWiwESIP5EbBh3xhcaigRs41km/view
+
+     Beijing_3
+       text: 大早市
+       Grand morning market.
+       https://drive.google.com/file/d/1o4lYu0iQZm1xihZ4ysaFr2MMAMDoyXbz/view
+
+     Hangzhou_1
+       text: 民國二十五年五月[]吉立 堇阝县弟子陈茂生[]子祥斌重修
+       Pleasantly established on the 25th year of Republican era 堇阝county's
+       youth Chen Mao Sheng [] Xiang Bin renovated.
+       https://drive.google.com/file/d/1OUb-D_88QU_b-VeTSwS30c2S2Dkaw0xV/view
+
+GitHub https://github.com/flor-g · sg4757@columbia.edu · © 2026 Sicong Gu. All
+rights reserved.
+
+Signature, in ASCII art:
+
+*FFFFFFFFFFF@    *???                  ..OOOOO
+FFF&//////-      \LlL.               . OOOOOOO
+FFF              \LLL.            . /::    -+
+FFF              \LLL-             * 00 0
+FFF-----/        \LLL.           _  (
+FFFF.FF/-        \LL.             @
+FFF/             \LL./.-           . @     -
+FFf              L##L%=------/       ^.
+fff              *#%@##=.LL%L-/             *

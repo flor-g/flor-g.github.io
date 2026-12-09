@@ -1,15 +1,17 @@
 <!DOCTYPE html>
+<!-- Reading this in a terminal? The whole site as plain text: curl https://flor-g.github.io/index.txt -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flora Gu</title>
-  <link rel="stylesheet" href="styles.css?v=20261224" />
+  <link rel="stylesheet" href="styles.css?v=20261227" />
+  <link rel="alternate" type="text/plain" href="index.txt" title="The whole site as plain text" />
 </head>
 <body class="home-page">
 
   <header class="page-header">
-    <h1>Flora Gu | 顧 思悤</h1>
+    <h1>Flora Gu | <span lang="zh-Hant">顧 思悤</span></h1>
   </header>
 
   <main class="tree">
@@ -17,13 +19,14 @@
 
     <section class="node" id="intro">
       <h2 class="node-row">
-        <span class="branch" aria-hidden="true">\---</span><span class="node-label">.Visitor's guide</span>
+        <span class="branch" aria-hidden="true">\---</span><span class="node-label"><span aria-hidden="true">.</span>Visitor's guide</span>
       </h2>
       <div class="node-body">
         <div class="ascii-rule" aria-hidden="true"><i></i></div>
         <p class="colon-block">
           Hello there! I am Flora and this is an archive of me. If you are interested in my trajectory of thought, you are more than welcome to make yourself at home here. This site is still in construction, so please excuse the mess. If you are not too interested in the ambiguous part of me, I totally feel you---my résumé is at the bottom of this page.
         </p>
+        <noscript><p class="colon-block">Reading without JavaScript? The whole site is also <a href="index.txt">plain text</a>.</p></noscript>
       </div>
     </section>
 
@@ -32,7 +35,16 @@
         <span class="branch" aria-hidden="true">\---</span><button class="toggle-slots" type="button" aria-expanded="false" aria-controls="papers-slots"><span class="node-label">Research</span><span class="leader" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></button>
       </h2>
       <div class="node-body">
-        <ul class="slots" id="papers-slots" hidden></ul>
+        <ul class="slots" id="papers-slots" hidden>
+          <!-- Written by tools/build-text-index.mjs from papers-data.js -->
+          <li class="has-repo"><a class="leaf" href="materials/thesis/draft2.md" title="Undergrad Thesis (Draft 2): Scalar Resolution under Local Computation: A Free-Energy Predictive-Coding Model of Implicature and Gradable Adjectives"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Undergrad thesis: Scalar resolution (Draft 2)</span></a><a class="repo-link" href="https://github.com/flor-g/pc_scalarResolution" target="_blank" rel="noopener noreferrer" title="Code on GitHub" aria-label="Code on GitHub: Undergrad thesis: Scalar resolution (Draft 2) (opens in a new tab)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a></li>
+          <li><a class="leaf" href="materials/papers/expressive-prosody.md" title="Prosodic Focus in Speech Tokenization: Disentangling Prosody for Spoken Language Understanding (essay, draft 8)"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Prosodic focus in speech tokenization</span></a></li>
+          <li class="has-repo"><a class="leaf" href="materials/papers/ias-distance-metrics.md" title="Geometric or Rank-Based? Evaluating Alternative Distance Metrics and Layer Mixing Methods in Incremental Alternative Sampling for Psycholinguistic Data (with Natasha Luo)"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Geometric or Rank-Based? Distance metrics in IAS</span></a><a class="repo-link" href="https://github.com/flor-g/PLIN0072_project_IAS" target="_blank" rel="noopener noreferrer" title="Code on GitHub" aria-label="Code on GitHub: Geometric or Rank-Based? Distance metrics in IAS (opens in a new tab)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a></li>
+          <li><a class="leaf" href="materials/papers/CULC20.pdf" title="Ergativity in Mandarin (dis)appearance clauses (CULC20 slides and paper)"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Ergativity in Mandarin (dis)appearance clauses</span></a></li>
+          <li><a class="leaf" href="https://docs.google.com/document/d/1RDmKZE2VVqdxT2PUA8vwbGUwc7NNb8nB3feQqPwCqNg/view" title="Review: The definite DP island in wh-questions and relative clauses" target="_blank" rel="noopener noreferrer"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Review: The definite DP island <span class="leaf-ext" aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></span></a></li>
+          <li class="has-repo"><a class="leaf" href="https://docs.google.com/document/d/1XJ74uSLC-F_iZ-gyMMiWRoaXrV18KZ3iRG-Fbo2jhG0/view" title="Does verb-preposition dependence modulate sluicing acceptability in English, and its implications?" target="_blank" rel="noopener noreferrer"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Verb–preposition dependence in English sluicing <span class="leaf-ext" aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></span></a><a class="repo-link" href="https://github.com/flor-g/VP-dependency-in-sluices" target="_blank" rel="noopener noreferrer" title="Code on GitHub" aria-label="Code on GitHub: Verb–preposition dependence in English sluicing (opens in a new tab)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a></li>
+          <li><a class="leaf" href="https://docs.google.com/document/d/1tuhHFsVKmIe4eM_2qW_gxG4b5-zmnYKG0IJtq8MErKE/view" title="Review: Words Jump-Start Vision: A Label Advantage in Object Recognition" target="_blank" rel="noopener noreferrer"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Review: Words Jump-Start Vision <span class="leaf-ext" aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></span></a></li>
+        </ul>
       </div>
     </section>
 
@@ -41,7 +53,16 @@
         <span class="branch" aria-hidden="true">\---</span><button class="toggle-slots" type="button" aria-expanded="false" aria-controls="writings-slots"><span class="node-label">Thoughts</span><span class="leader" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></button>
       </h2>
       <div class="node-body">
-        <ul class="slots" id="writings-slots" hidden></ul>
+        <ul class="slots" id="writings-slots" hidden>
+          <!-- Written by tools/build-text-index.mjs from papers-data.js -->
+          <li><a class="leaf" href="materials/thoughts/language-reality.md"><span class="branch" aria-hidden="true"></span><span class="leaf-label">The Need for a Scale</span></a></li>
+          <li><a class="leaf" href="materials/thoughts/autonomy.md"><span class="branch" aria-hidden="true"></span><span class="leaf-label">On the Nature of Disability</span></a></li>
+          <li><a class="leaf" href="materials/thoughts/free-will.md"><span class="branch" aria-hidden="true"></span><span class="leaf-label">To Give the Illusion of Free Will</span></a></li>
+          <li><a class="leaf" href="materials/thoughts/trees.md"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Trees <span lang="zh">树</span></span></a></li>
+          <li><a class="leaf" href="materials/thoughts/mezzo-soprano.md"><span class="branch" aria-hidden="true"></span><span class="leaf-label">A Mezzo-soprano's Notes</span></a></li>
+          <li><a class="leaf" href="materials/thoughts/maniacs.md"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Maniacs You See Them</span></a></li>
+          <li><a class="leaf" href="materials/thoughts/four-poems.md"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Four Poems in Classical Chinese <span lang="zh">诗四首</span></span></a></li>
+        </ul>
       </div>
     </section>
 
@@ -50,7 +71,11 @@
         <span class="branch" aria-hidden="true">\---</span><button class="toggle-slots" type="button" aria-expanded="false" aria-controls="projects-slots"><span class="node-label">Projects</span><span class="leader" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></button>
       </h2>
       <div class="node-body">
-        <ul class="slots" id="projects-slots" hidden></ul>
+        <ul class="slots" id="projects-slots" hidden>
+          <!-- Written by tools/build-text-index.mjs from papers-data.js -->
+          <li class="has-repo"><a class="leaf" href="materials/projects/coursework-sync.md" title="coursework_sync: all my coursework in one place"><span class="branch" aria-hidden="true"></span><span class="leaf-label">coursework_sync</span></a><a class="repo-link" href="https://github.com/flor-g/coursework_sync" target="_blank" rel="noopener noreferrer" title="Code on GitHub" aria-label="Code on GitHub: coursework_sync (opens in a new tab)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a></li>
+          <li><a class="leaf" href="materials/projects/circustreams.md" title="Circustreams Studio: mending broken ceramics"><span class="branch" aria-hidden="true"></span><span class="leaf-label">Circustreams Studio</span></a></li>
+        </ul>
       </div>
     </section>
 
@@ -62,7 +87,7 @@
         <ul class="slots" id="cv-slots" hidden>
           <li>
             <a class="leaf" href="resume.pdf" target="_blank" rel="noopener">
-              <span class="branch" aria-hidden="true"></span><span class="leaf-label">resume.pdf&nbsp;<span class="leaf-ext" aria-hidden="true">↗</span></span>
+              <span class="branch" aria-hidden="true"></span><span class="leaf-label">resume.pdf&nbsp;<span class="leaf-ext" aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></span>
             </a>
             <div class="leaf-body">
               <div class="ascii-box">
@@ -242,7 +267,9 @@ fff              *#%@##=.LL%L-/             *</pre>
   </footer>
 
   <script src="papers-data.js?v=20261209"></script>
-  <script src="site.js?v=20261221"></script>
-  <script src="gachapon.js?v=20261225"></script>
+  <script src="shared.js?v=20261228"></script>
+  <script src="site.js?v=20261228"></script>
+  <script src="gachapon-engine.js?v=20261228"></script>
+  <script src="gachapon.js?v=20261228"></script>
 </body>
 </html>

@@ -9,12 +9,7 @@
 // (rendered by the renderMath callback). HTML comments are dropped.
 // Block quotes, code fences and other raw HTML are not supported; raw HTML is escaped.
 (function (global) {
-  const escapeHtml = (value) =>
-    String(value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  const { escapeHtml, countHan } = global.SiteShared;
 
   const PLACEHOLDER = /\u0000(\d+)\u0000/g;
 
@@ -271,7 +266,7 @@
         i += 1;
       }
       // Mostly-Chinese paragraphs are marked lang="zh" so they can be styled apart.
-      const han = (paragraph.join('').match(/\p{Script=Han}/gu) || []).length;
+      const han = countHan(paragraph.join(''));
       const latin = (paragraph.join('').match(/[A-Za-z]/g) || []).length;
       blocks.push(`<p${han > latin ? ' lang="zh"' : ''}>${inline(joined())}</p>`);
     }

@@ -3,9 +3,14 @@
   --background: #e6e4e3;
   --foreground: #330e01;
   --accent:#d6a594;
-  --emphasis: #bf3a0a;
+  /* Rust for links and buttons: at least 4.5:1 on the background, and the
+     background colour reads at 4.5:1 on it (picked gachapon words). */
+  --emphasis: #b23608;
   --muted: #bdaca6b2;
   --tree-ink: #bdaca6cc;
+  /* Quieter text that still reads (5:1 or more in both colour schemes).
+     --muted and --tree-ink are for decoration only. */
+  --muted-text: color-mix(in srgb, var(--foreground) 65%, var(--background));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -15,6 +20,7 @@
     --background: #330e01;
     --foreground: #e6e4e3;
     --accent: #e6e4e3;
+    --emphasis: #e0602f;
     --muted: #333;
     --tree-ink: var(--muted);
   }
@@ -80,12 +86,15 @@ h2 {
 
 
 /* ASCII tokens, shared by every page ------------------------------------
+   Every generated character (content: "|", ">", "\--" …) repeats itself with
+   an empty alternative after "/", so screen readers skip the decoration.
    Long runs of characters, clipped to fit, on one line grid (--line). */
 
 :root {
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --fs: 15px;
-  --line: 24px;
+  /* In rem, so text follows the browser's font-size setting (16px = 1rem). */
+  --fs: 0.9375rem;
+  --line: 1.5rem;
   --bars: "|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A";
   --colons: ":\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A:\A";
   --dashes: "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------";
@@ -98,7 +107,7 @@ h2 {
    tree is kept to a whole number of lines. */
 
 .home-page {
-  --column: 680px;
+  --column: 42.5rem;
   font-family: var(--mono);
   display: flex;
   flex-direction: column;
@@ -190,6 +199,9 @@ h2 {
 
 .node-body::before {
   content: var(--bars);
+  @supports (content: "x" / "") {
+    content: var(--bars) / "";
+  }
   left: 0;
 }
 
@@ -224,6 +236,9 @@ h2 {
 
 .leader::before {
   content: var(--dots);
+  @supports (content: "x" / "") {
+    content: var(--dots) / "";
+  }
 }
 
 .caret {
@@ -232,10 +247,12 @@ h2 {
 
 .caret::before {
   content: ">";
+  content: ">" / "";
 }
 
 .toggle-slots[aria-expanded="true"] .caret::before {
   content: "v";
+  content: "v" / "";
 }
 
 .toggle-slots:hover .node-label,
@@ -264,6 +281,7 @@ h2 {
 /* The bar linking a heading to its first child. */
 .slots::before {
   content: "|";
+  content: "|" / "";
   position: absolute;
   top: 0;
   left: 0;
@@ -275,6 +293,9 @@ h2 {
 
 .slots li:not(:last-child)::before {
   content: var(--bars);
+  @supports (content: "x" / "") {
+    content: var(--bars) / "";
+  }
   top: var(--line);
   left: 0;
 }
@@ -288,11 +309,13 @@ h2 {
 
 .leaf .branch::before {
   content: "\\--";
+  content: "\\--" / "";
 }
 
 .leaf:hover .branch::before,
 .leaf:focus-visible .branch::before {
   content: "\\->";
+  content: "\\->" / "";
   color: var(--emphasis);
 }
 
@@ -302,7 +325,7 @@ h2 {
 }
 
 .leaf-ext {
-  color: var(--tree-ink);
+  color: var(--muted-text);
 }
 
 /* A paper with code: the GitHub icon follows the title, on its last line. */
@@ -346,6 +369,9 @@ h2 {
 
 .colon-block::before {
   content: var(--colons);
+  @supports (content: "x" / "") {
+    content: var(--colons) / "";
+  }
   left: 0;
 }
 
@@ -360,6 +386,7 @@ h2 {
 .ascii-rule::before,
 .ascii-rule::after {
   content: "+";
+  content: "+" / "";
   flex: none;
 }
 
@@ -372,6 +399,9 @@ h2 {
 
 .ascii-rule i::before {
   content: var(--dashes);
+  @supports (content: "x" / "") {
+    content: var(--dashes) / "";
+  }
 }
 
 .ascii-box-body {
@@ -382,11 +412,17 @@ h2 {
 
 .ascii-box-body::before {
   content: var(--bars);
+  @supports (content: "x" / "") {
+    content: var(--bars) / "";
+  }
   left: 0;
 }
 
 .ascii-box-body::after {
   content: var(--bars);
+  @supports (content: "x" / "") {
+    content: var(--bars) / "";
+  }
   right: 0;
 }
 
@@ -431,17 +467,17 @@ h2 {
 
 .cv a::after {
   content: "\2197";
+  content: "\2197" / "";
   display: inline-block;
   margin-left: 0.2em;
   font-size: 0.75em;
   font-weight: 400;
-  opacity: 0.55;
+  color: var(--muted-text);
 }
 
 .cv a:hover::after,
 .cv a:focus-visible::after {
   color: var(--emphasis);
-  opacity: 1;
 }
 
 .cv-contact a::after {
@@ -513,28 +549,28 @@ h2 {
 
 .cv-where,
 .cv-when {
-  font-size: calc(var(--fs) - 2px);
+  font-size: calc(var(--fs) - 0.125rem);
   line-height: var(--cv-leading);
-  color: var(--muted);
-  /* The muted colour at 95% opacity (--muted itself is 70% in light mode). */
-  color: rgb(from var(--muted) r g b / 0.95);
+  color: var(--muted-text);
 }
 
 .cv-when::before {
   content: "|";
+  content: "|" / "";
   padding: 0 0.6em;
 }
 
 .cv ul {
   list-style: none;
   padding-left: 2ch;
-  font-size: calc(var(--fs) - 2px);
+  font-size: calc(var(--fs) - 0.125rem);
 }
 
 /* Bullets are a "-" hanging in the indent. The selector matches
    `.slots li::before` (the tree's bars) so that it can replace it. */
 .slots .cv li::before {
   content: "-";
+  content: "-" / "";
   top: 0;
   bottom: auto;
   left: -2ch;
@@ -555,7 +591,7 @@ h2 {
   border: 0;
   background: none;
   font: inherit;
-  font-size: calc(var(--fs) - 2px);
+  font-size: calc(var(--fs) - 0.125rem);
   line-height: var(--cv-leading);
   color: var(--emphasis);
   cursor: pointer;
@@ -592,6 +628,7 @@ h2 {
 
 .gallery-caption::before {
   content: "> ";
+  content: "> " / "";
   color: var(--emphasis);
 }
 
@@ -678,13 +715,14 @@ h2 {
 
 .home-page footer p::before {
   content: "+-";
+  content: "+-" / "";
   color: var(--tree-ink);
 }
 
 @media (max-width: 600px) {
   :root {
-    --fs: 13px;
-    --line: 21px;
+    --fs: 0.8125rem;
+    --line: 1.3125rem;
   }
 
   .home-page {
@@ -744,6 +782,7 @@ h2 {
 
 [aria-expanded="true"] > .caret::before {
   content: "v";
+  content: "v" / "";
 }
 
 .doc-layout {
@@ -820,6 +859,7 @@ h2 {
 .folder-list::before,
 .contents-list::before {
   content: "|";
+  content: "|" / "";
   position: absolute;
   top: 0;
   left: 0;
@@ -843,6 +883,9 @@ h2 {
   white-space: pre;
   line-height: var(--line);
   content: var(--bars);
+  @supports (content: "x" / "") {
+    content: var(--bars) / "";
+  }
   color: var(--tree-ink);
   pointer-events: none;
 }
@@ -862,6 +905,7 @@ h2 {
 .folder-item .branch::before,
 .toc-link .branch::before {
   content: "\\";
+  content: "\\" / "";
 }
 
 .folder-item:hover .folder-label,
@@ -878,6 +922,7 @@ h2 {
 
 .folder-item[aria-current="true"] .branch::before {
   content: ">";
+  content: ">" / "";
   color: var(--emphasis);
 }
 
@@ -1016,6 +1061,7 @@ h2 {
 /* The title sits under the box, pointing up at the picture. */
 .writings-page .gallery-caption::before {
   content: "^ ";
+  content: "^ " / "";
   color: var(--tree-ink);
 }
 
@@ -1030,6 +1076,7 @@ h2 {
 
 .gallery-description-title::before {
   content: "# ";
+  content: "# " / "";
   color: var(--tree-ink);
   font-weight: 400;
 }
@@ -1298,11 +1345,13 @@ body {
 
 .gacha-head .branch::before {
   content: "\\--";
+  content: "\\--" / "";
 }
 
 .gacha-head:hover .branch::before,
 .gacha-head:focus-visible .branch::before {
   content: "\\->";
+  content: "\\->" / "";
   color: var(--emphasis);
 }
 
@@ -1313,6 +1362,7 @@ body {
 
 .gacha-head[aria-expanded="true"] .caret::before {
   content: "v";
+  content: "v" / "";
 }
 
 .gacha .leaf-body[hidden] {
@@ -1382,8 +1432,12 @@ body {
   pointer-events: none;
 }
 
+/* Half a cell of padding each side (the text stays on its cells): a bigger
+   target and a wider highlight, still a cell clear of the next word, since
+   words keep WORD_GAP = 2 blank cells apart (gachapon.js). */
 .gacha-word {
-  padding: 0;
+  padding: 0 0.5ch;
+  margin-left: -0.5ch;
   border: 0;
   background: none;
   color: var(--foreground);
@@ -1401,14 +1455,32 @@ body {
   color: var(--emphasis);
 }
 
-/* Light text on the rust highlight in both colour schemes. */
+/* The page colour on the rust highlight (4.8:1 in both colour schemes). */
 .gacha-word[aria-pressed="true"] {
   background: var(--emphasis);
-  color: #e6e4e3;
+  color: var(--background);
 }
 
+/* Picked, but not in the matched piece: unhighlighted and struck through. */
 .gacha-word.is-miss {
-  opacity: 0.45;
+  background: none;
+  color: var(--muted-text);
+  text-decoration: line-through;
+}
+
+/* Contrast themes (Windows) drop background colours, so picked words use
+   the system highlight colours instead. */
+@media (forced-colors: active) {
+  .gacha-word[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .gacha-word.is-miss {
+    background: none;
+    color: GrayText;
+  }
 }
 
 .gacha-controls {
@@ -1435,7 +1507,7 @@ body {
 }
 
 .gacha-count {
-  opacity: 0.6;
+  color: var(--muted-text);
 }
 
 .gacha-match {
@@ -1443,6 +1515,6 @@ body {
 }
 
 .gacha-shared {
-  opacity: 0.6;
+  color: var(--muted-text);
   white-space: pre-wrap;
 }
