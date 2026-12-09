@@ -27,7 +27,7 @@ const start = async () => {
   }
 
   if (classList.contains('document-page')) {
-    const [{ initDocumentPage }, data] = await Promise.all([import('./document-page.js'), import('./papers-data.js')]);
+    const [{ initDocumentPage }, data] = await Promise.all([import('./document-page.js'), import('../data/papers-data.js')]);
     const documents = dataset.documentsKey ? data[dataset.documentsKey] : undefined;
     initDocumentPage({
       documents: Array.isArray(documents) ? documents : [],

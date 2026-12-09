@@ -1,7 +1,7 @@
 // Home page: the Research, Thoughts and Projects lists, the fold-out
 // sections, the résumé, the gachapon and Sounds I Made.
 import { hasValidDocId, sortByModified, leafHtml, disclosure } from './shared.js';
-import { papersDocuments, casualWritingDocuments, projectDocuments, soundGalleryItems } from './papers-data.js';
+import { papersDocuments, casualWritingDocuments, projectDocuments, soundGalleryItems } from '../data/papers-data.js';
 import { initResume } from './resume.js';
 import { initGallery } from './gallery.js';
 import { initGachapon } from './gachapon.js';

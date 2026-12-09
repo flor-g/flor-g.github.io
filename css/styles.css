@@ -47,7 +47,7 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url("turing-flower.png") center / min(512px, 90vmin) no-repeat;
+  background: url("../images/turing-flower.png") center / min(512px, 90vmin) no-repeat;
 }
 
 button {

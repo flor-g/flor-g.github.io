@@ -7,7 +7,7 @@
 // contains the most of the picked words.
 import { el, asciiRule, disclosure, markChinese, hasHan, isLocalMarkdownPath } from './shared.js';
 import * as G from './gachapon-engine.js';
-import { casualWritingDocuments } from './papers-data.js';
+import { casualWritingDocuments } from '../data/papers-data.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 

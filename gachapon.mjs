@@ -21,14 +21,14 @@
 //   --site <where> read the pieces from another copy of the site: a URL, or a
 //                  folder such as a local checkout (--site .)
 //
-// Everything between engine:start and engine:end is copied from shared.js and
-// gachapon-engine.js by tools/build-text-index.mjs; edit it there.
+// Everything between engine:start and engine:end is copied from js/shared.js
+// and js/gachapon-engine.js by tools/build-text-index.mjs; edit it there.
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
 // engine:start
-// Copied from shared.js and gachapon-engine.js by tools/build-text-index.mjs.
+// Copied from js/shared.js and js/gachapon-engine.js by tools/build-text-index.mjs.
 const SiteShared = (() => {
 // Helpers shared by every part of the site: the pages' modules, the build
 // script, and the terminal gachapon (gachapon.mjs gets a copy of this file from

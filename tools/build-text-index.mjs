@@ -1,5 +1,5 @@
-// Builds the generated parts of the site from papers-data.js, resume-data.js
-// and index.html:
+// Builds the generated parts of the site from data/papers-data.js,
+// data/resume-data.js and index.html:
 //   index.txt     every section, piece and link, plus the résumé, as plain text
 //                 (curl https://flor-g.github.io/index.txt)
 //   index.json    the same entries as JSON; gachapon.mjs reads its Thoughts here
@@ -9,19 +9,19 @@
 //   papers.html, projects.html, writings.html
 //                 from tools/templates/document-page.html
 //   every page    ?v= versions and an import map, from the files' contents
-//   gachapon.mjs  shared.js and gachapon-engine.js copied in, so the terminal
+//   gachapon.mjs  js/shared.js and js/gachapon-engine.js copied in, so the terminal
 //                 game is one file
 //
 // Usage: node tools/build-text-index.mjs [--check]
 //   --check  writes nothing, and exits 1 if any of those files is out of date.
-// Run it after changing papers-data.js, resume-data.js, the intro or footer
+// Run it after changing anything in data/, the intro or footer
 // in index.html, a template, or any .js or .css file the pages load.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as data from '../papers-data.js';
-import { resume } from '../resume-data.js';
+import * as data from '../data/papers-data.js';
+import { resume } from '../data/resume-data.js';
 import {
   sortByModified,
   formatShortDate,
@@ -32,7 +32,7 @@ import {
   cellWidth,
   escapeHtml,
   leafHtml,
-} from '../shared.js';
+} from '../js/shared.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://flor-g.github.io/';
@@ -238,7 +238,7 @@ const resumeHtml = (indent) => {
     add(depth, '</ul>');
   };
   add(0, '<article class="cv" aria-label="Résumé">');
-  add(1, '<!-- Written by tools/build-text-index.mjs from resume-data.js -->');
+  add(1, '<!-- Written by tools/build-text-index.mjs from data/resume-data.js -->');
   add(1, '<header class="cv-header">');
   add(2, `<p class="cv-name">${escapeHtml(resume.name)}</p>`);
   add(2, `<p class="cv-contact">${htmlOf(resume.contact)}</p>`);
@@ -362,7 +362,7 @@ const staticList = (entries) => {
       });
       return `          ${html}`;
     });
-  return [`          <!-- Written by tools/build-text-index.mjs from papers-data.js -->`, ...items].join('\n');
+  return [`          <!-- Written by tools/build-text-index.mjs from data/papers-data.js -->`, ...items].join('\n');
 };
 
 const fillList = (source, id, entries) => {
@@ -400,22 +400,25 @@ const documentPage = (page) =>
 
 // Versions ----------------------------------------------------------------------------------
 
-// Each page asks for styles.css and site.js with ?v= and a hash of the file,
+// Each page asks for css/styles.css and js/site.js with ?v= and a hash of the file,
 // and an import map gives every module that site.js can reach its own hash, so
 // a browser fetches a file again exactly when it has changed.
 const hashOf = (name) => createHash('sha256').update(read(name)).digest('hex').slice(0, 10);
+// Paths are from the site's root, e.g. js/shared.js or data/papers-data.js.
 const modulesFrom = (entry) => {
   const seen = new Set();
   const visit = (name) => {
     if (seen.has(name)) return;
     seen.add(name);
-    for (const m of read(name).matchAll(/(?:\bfrom|\bimport\()\s*'\.\/([\w-]+\.js)'/g)) visit(m[1]);
+    for (const m of read(name).matchAll(/(?:\bfrom|\bimport\()\s*'(\.\.?\/[\w./-]+\.js)'/g)) {
+      visit(posix.join(posix.dirname(name), m[1]));
+    }
   };
   visit(entry);
   seen.delete(entry);
   return [...seen].sort();
 };
-const MODULES = modulesFrom('site.js');
+const MODULES = modulesFrom('js/site.js');
 const importMap = (indent) =>
   [
     `${indent}<script type="importmap">`,
@@ -427,14 +430,14 @@ const importMap = (indent) =>
     `${indent}</script>`,
   ].join('\n');
 const stamp = (name, source) => {
-  let out = source.replace(/(src|href)="(styles\.css|site\.js)(?:\?v=\w+)?"/g, (_, attr, file) => `${attr}="${file}?v=${hashOf(file)}"`);
+  let out = source.replace(/(src|href)="(css\/styles\.css|js\/site\.js)(?:\?v=\w+)?"/g, (_, attr, file) => `${attr}="${file}?v=${hashOf(file)}"`);
   out = out.replace(/\n *<script type="importmap">[\s\S]*?<\/script>/, '');
-  const entry = /\n( *)<script type="module" src="site\.js/.exec(out);
-  if (!entry) throw new Error(`${name}: cannot find <script type="module" src="site.js">`);
+  const entry = /\n( *)<script type="module" src="js\/site\.js/.exec(out);
+  if (!entry) throw new Error(`${name}: cannot find <script type="module" src="js/site.js">`);
   return `${out.slice(0, entry.index)}\n${importMap(entry[1])}${out.slice(entry.index)}`;
 };
 
-// shared.js and gachapon-engine.js, copied into gachapon.mjs ----------------------------------
+// js/shared.js and js/gachapon-engine.js, copied into gachapon.mjs ----------------------------------
 
 // Each module becomes a function returning what it exports; an import from
 // another copied module reads that module's copy.
@@ -452,9 +455,9 @@ const terminal = read('gachapon.mjs');
 if (!ENGINE.test(terminal)) throw new Error('gachapon.mjs: cannot find engine:start ... engine:end');
 const engine = [
   '// engine:start',
-  '// Copied from shared.js and gachapon-engine.js by tools/build-text-index.mjs.',
-  inline('SiteShared', 'shared.js'),
-  inline('GachaponEngine', 'gachapon-engine.js'),
+  '// Copied from js/shared.js and js/gachapon-engine.js by tools/build-text-index.mjs.',
+  inline('SiteShared', 'js/shared.js'),
+  inline('GachaponEngine', 'js/gachapon-engine.js'),
   '// engine:end',
 ].join('\n');
 const gachaponMjs = terminal.replace(ENGINE, () => engine);
