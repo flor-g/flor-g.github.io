@@ -1,21 +1,34 @@
-// Builds the plain-text side of the site from papers-data.js and index.html:
+// Builds the generated parts of the site from papers-data.js, resume-data.js
+// and index.html:
 //   index.txt     every section, piece and link, plus the résumé, as plain text
 //                 (curl https://flor-g.github.io/index.txt)
 //   index.json    the same entries as JSON; gachapon.mjs reads its Thoughts here
-//   index.html    the Research, Thoughts and Projects lists written into the
-//                 page, so they show without JavaScript (lynx, w3m, curl)
+//   index.html    the résumé, and the Research, Thoughts and Projects lists
+//                 written into the page, so they show without JavaScript
+//                 (lynx, w3m, curl)
 //   gachapon.mjs  shared.js and gachapon-engine.js copied in, so the terminal
 //                 game is one file
 //
 // Usage: node tools/build-text-index.mjs [--check]
 //   --check  writes nothing, and exits 1 if any of those files is out of date.
-// Run it after changing papers-data.js, the intro, résumé or footer in
-// index.html, shared.js or gachapon-engine.js.
+// Run it after changing papers-data.js, resume-data.js, the intro or footer
+// in index.html, shared.js or gachapon-engine.js.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as data from '../papers-data.js';
-import { sortByModified, readableFile, isGithubRepo, youtubeId, driveFileUrl, cellWidth, leafHtml } from '../shared.js';
+import { resume } from '../resume-data.js';
+import {
+  sortByModified,
+  formatShortDate,
+  readableFile,
+  isGithubRepo,
+  youtubeId,
+  driveFileUrl,
+  cellWidth,
+  escapeHtml,
+  leafHtml,
+} from '../shared.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://flor-g.github.io/';
@@ -90,7 +103,6 @@ const between = (source, start, end) => {
 
 const siteName = textOf(between(html, '<h1>', '</h1>'));
 const intro = textOf(between(between(html, 'id="intro"', '</section>'), '<p class="colon-block">', '</p>'));
-const cvHtml = between(html, '<article class="cv"', '</article>');
 const footerHtml = between(html, '<footer>', '</footer>');
 // Footer links keep their address: "GitHub https://github.com/flor-g".
 const footerLine = textOf(
@@ -139,11 +151,6 @@ const wrap = (text, first, rest = pad(cellWidth(first))) => {
   return lines;
 };
 
-const usDate = (iso) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-  return m ? `${m[2]}/${m[3]}/${m[1]}` : '';
-};
-
 const BRANCH = '\\--- ';
 const IN1 = '     ';
 const IN2 = '       ';
@@ -161,7 +168,7 @@ const link = (kind, url, indent = IN2) => out.push(`${indent}${kind.padEnd(5)} $
 
 const writeEntries = (entries) => {
   entries.forEach((entry) => {
-    const date = usDate(entry.modified);
+    const date = formatShortDate(entry.modified, '');
     out.push(...wrap(entry.title, IN1));
     if (date) out.push(`${IN1}${date}`);
     entry.files.forEach((file) => {
@@ -177,43 +184,87 @@ const writeEntries = (entries) => {
   });
 };
 
-// The résumé, from the HTML copy in index.html.
+// The résumé ------------------------------------------------------------------------
+
+// Résumé text holds links as [label](address).
+const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+const plainOf = (text) => text.replace(LINK, '$1');
+const htmlOf = (text) =>
+  escapeHtml(text).replace(LINK, (_, label, href) =>
+    `<a href="${href}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`
+  );
+const entryName = (entry) => (entry.unit ? `${entry.name}, ${entry.unit}` : entry.name);
+
 const writeResume = () => {
-  const head = between(cvHtml, '<header class="cv-header">', '</header>');
-  out.push(`${IN1}${textOf(between(head, '<p class="cv-name">', '</p>'))}`);
-  out.push(...wrap(textOf(between(head, '<p class="cv-contact">', '</p>')), IN1));
-  out.push(...wrap(textOf(between(head, '<p class="cv-summary">', '</p>')), IN1));
-  const body = cvHtml.slice(cvHtml.indexOf('</header>'));
-  const blocks =
-    /<h3>([\s\S]*?)<\/h3>|<p class="(cv-row[^"]*)">([\s\S]*?)<\/p>|<li>([\s\S]*?)<\/li>|<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g;
-  let afterHeading = false;
-  for (const [, h3, rowClass, row, li, dt, dd] of body.matchAll(blocks)) {
-    if (h3 !== undefined) {
-      out.push('');
-      out.push(`${IN1}${textOf(h3).toUpperCase()}`);
-      afterHeading = true;
-      continue;
+  out.push(`${IN1}${resume.name}`);
+  out.push(...wrap(plainOf(resume.contact), IN1));
+  out.push(...wrap(plainOf(resume.summary), IN1));
+  // "what" on the left, place or dates on the right when they fit.
+  const row = (what, side) => {
+    const gap = WIDTH - cellWidth(IN1 + what) - cellWidth(side);
+    if (gap >= 2) out.push(`${IN1}${what}${pad(gap)}${side}`);
+    else {
+      out.push(...wrap(what, IN1));
+      out.push(...wrap(side, IN1 + '  '));
     }
-    // A blank line before each entry but the first under a heading.
-    if (row !== undefined && !rowClass.includes('cv-role') && !afterHeading) out.push('');
-    afterHeading = false;
-    if (row !== undefined) {
-      // "what" on the left, place or dates on the right when they fit.
-      const m = /^\s*<span class="cv-what">([\s\S]*)<\/span>\s*<span class="cv-(?:where|when)">([\s\S]*?)<\/span>\s*$/.exec(row);
-      const what = textOf(m ? m[1] : row);
-      const side = m ? textOf(m[2]) : '';
-      const gap = WIDTH - cellWidth(IN1 + what) - cellWidth(side);
-      if (side && gap >= 2) out.push(`${IN1}${what}${pad(gap)}${side}`);
-      else {
-        out.push(...wrap(what, IN1));
-        if (side) out.push(...wrap(side, IN1 + '  '));
-      }
-    } else if (li !== undefined) {
-      out.push(...wrap(textOf(li), `${IN1}  - `));
-    } else {
-      out.push(...wrap(`${textOf(dt)} ${textOf(dd)}`, IN1, `${IN1}  `));
+  };
+  const bullets = (list) => list.forEach((text) => out.push(...wrap(plainOf(text), `${IN1}  - `)));
+  resume.sections.forEach((section) => {
+    out.push('');
+    out.push(`${IN1}${section.title.toUpperCase()}`);
+    (section.entries || []).forEach((entry, i) => {
+      if (i) out.push('');
+      row(entryName(entry), entry.where);
+      row(plainOf(entry.role), entry.when);
+      bullets(entry.bullets || []);
+    });
+    bullets(section.items || []);
+    (section.skills || []).forEach(([label, text]) => out.push(...wrap(`${label} ${plainOf(text)}`, IN1, `${IN1}  `)));
+  });
+};
+
+// The résumé as HTML, for the Résumé section of index.html. `indent` is the
+// article's own indentation.
+const resumeHtml = (indent) => {
+  const lines = [];
+  const add = (depth, line) => lines.push(line === '' ? '' : `${indent}${'  '.repeat(depth)}${line}`);
+  const list = (depth, items) => {
+    add(depth, '<ul>');
+    items.forEach((text) => add(depth + 1, `<li>${htmlOf(text)}</li>`));
+    add(depth, '</ul>');
+  };
+  add(0, '<article class="cv" aria-label="Résumé">');
+  add(1, '<!-- Written by tools/build-text-index.mjs from resume-data.js -->');
+  add(1, '<header class="cv-header">');
+  add(2, `<p class="cv-name">${escapeHtml(resume.name)}</p>`);
+  add(2, `<p class="cv-contact">${htmlOf(resume.contact)}</p>`);
+  add(2, `<p class="cv-summary">${htmlOf(resume.summary)}</p>`);
+  add(1, '</header>');
+  resume.sections.forEach((section) => {
+    add(1, '');
+    add(1, '<section class="cv-section">');
+    add(2, `<h3>${escapeHtml(section.title)}</h3>`);
+    (section.entries || []).forEach((entry) => {
+      const name = entry.link
+        ? `<a class="cv-title" href="${escapeHtml(entry.link)}">${escapeHtml(entry.name)}</a>`
+        : `<span class="cv-title">${escapeHtml(entry.name)}</span>`;
+      const unit = entry.unit ? `, ${escapeHtml(entry.unit)}` : '';
+      add(2, '<div class="cv-entry">');
+      add(3, `<p class="cv-row"><span class="cv-what">${name}${unit}</span> <span class="cv-where">${escapeHtml(entry.where)}</span></p>`);
+      add(3, `<p class="cv-row cv-role"><span class="cv-what">${htmlOf(entry.role)}</span> <span class="cv-when">${escapeHtml(entry.when)}</span></p>`);
+      if (entry.bullets?.length) list(3, entry.bullets);
+      add(2, '</div>');
+    });
+    if (section.items?.length) list(2, section.items);
+    if (section.skills?.length) {
+      add(2, '<dl class="cv-skills">');
+      section.skills.forEach(([label, text]) => add(3, `<div><dt>${escapeHtml(label)}</dt> <dd>${htmlOf(text)}</dd></div>`));
+      add(2, '</dl>');
     }
-  }
+    add(1, '</section>');
+  });
+  add(0, '</article>');
+  return lines.join('\n');
 };
 
 out.push(siteName);
@@ -317,6 +368,12 @@ const fillList = (source, id, entries) => {
 };
 
 let indexHtml = html;
+{
+  const article = /( *)<article class="cv"[^>]*>[\s\S]*?<\/article>/;
+  const found = article.exec(indexHtml);
+  if (!found) throw new Error('index.html: cannot find <article class="cv">');
+  indexHtml = indexHtml.replace(article, () => resumeHtml(found[1]));
+}
 indexHtml = fillList(indexHtml, 'papers-slots', research);
 indexHtml = fillList(indexHtml, 'writings-slots', thoughts);
 indexHtml = fillList(indexHtml, 'projects-slots', projects);
