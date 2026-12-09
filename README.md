@@ -27,23 +27,26 @@ curl -O https://flor-g.github.io/gachapon.mjs && node gachapon.mjs
 ## Layout
 
 ```
-index.html                 home page
-papers.html                Research    ┐
-projects.html              Projects    ├ generated from tools/templates/
-writings.html              Thoughts    ┘
-reader.html                shows one Markdown document (used inside the viewers)
-index.txt, index.json      generated text and JSON versions of the site
-gachapon.mjs               the terminal game
-resume.pdf
-
-data/papers-data.js        every listed paper, thought, project, drawing and sound
-data/resume-data.js        the résumé
-materials/                 the documents themselves (Markdown, PDF, figures)
-js/                        page scripts (ES modules; site.js loads the one each page needs)
-css/styles.css
-images/
-tools/build-text-index.mjs the build script
-tools/templates/           the template for the three document pages
+flor-g.github.io/
+├── index.html                # home page
+├── papers.html               # Research: generated from tools/templates/
+├── projects.html             # Projects: generated from tools/templates/
+├── writings.html             # Thoughts: generated from tools/templates/
+├── reader.html               # shows one Markdown document inside the viewers
+├── index.txt, index.json     # generated text and JSON versions of the site
+├── gachapon.mjs              # the terminal game
+├── resume.pdf
+├── data/
+│   ├── papers-data.js        # every listed paper, thought, project, drawing and sound
+│   └── resume-data.js        # the résumé
+├── materials/                # the documents themselves (Markdown, PDF, figures)
+│   └── papers/  thesis/  thoughts/  projects/
+├── js/                       # page scripts; site.js loads the one each page needs
+├── css/styles.css
+├── images/
+└── tools/
+    ├── build-text-index.mjs  # the build script
+    └── templates/            # the template for the three document pages
 ```
 
 The pages, `index.txt`, `index.json`, `gachapon.mjs` and `resume.pdf` stay at
