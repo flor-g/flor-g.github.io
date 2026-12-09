@@ -53,6 +53,24 @@ body {
 button {
   color: var(--emphasis);
 }
+/* Buttons drawn as text, with no box, on the line grid. Each kind sets its own
+   colour. */
+.toggle-slots,
+.cv-toggle,
+.gallery-nav,
+:where(.document-page) button,
+.gacha-head,
+.gacha-word,
+.gacha-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: var(--line);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 
 .sr-only {
   position: absolute;
@@ -86,8 +104,8 @@ h2 {
 
 
 /* ASCII tokens, shared by every page ------------------------------------
-   Every generated character (content: "|", ">", "\--" …) repeats itself with
-   an empty alternative after "/", so screen readers skip the decoration.
+   Every generated character (content: "|", ">", "\--" …) has an empty
+   alternative after "/", so screen readers skip the decoration.
    Long runs of characters, clipped to fit, on one line grid (--line). */
 
 :root {
@@ -198,10 +216,7 @@ h2 {
 }
 
 .node-body::before {
-  content: var(--bars);
-  @supports (content: "x" / "") {
-    content: var(--bars) / "";
-  }
+  content: var(--bars) / "";
   left: 0;
 }
 
@@ -219,14 +234,6 @@ h2 {
   grid-template-columns: auto minmax(0, 1fr) auto;
   width: 18ch;
   max-width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  line-height: var(--line);
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 .leader {
@@ -235,10 +242,7 @@ h2 {
 }
 
 .leader::before {
-  content: var(--dots);
-  @supports (content: "x" / "") {
-    content: var(--dots) / "";
-  }
+  content: var(--dots) / "";
 }
 
 .caret {
@@ -246,12 +250,10 @@ h2 {
 }
 
 .caret::before {
-  content: ">";
   content: ">" / "";
 }
 
 .toggle-slots[aria-expanded="true"] .caret::before {
-  content: "v";
   content: "v" / "";
 }
 
@@ -260,7 +262,8 @@ h2 {
   color: var(--emphasis);
 }
 
-.tree :focus-visible {
+.tree :focus-visible,
+.document-page :focus-visible {
   outline: 1px dashed var(--emphasis);
   outline-offset: 2px;
 }
@@ -280,7 +283,6 @@ h2 {
 
 /* The bar linking a heading to its first child. */
 .slots::before {
-  content: "|";
   content: "|" / "";
   position: absolute;
   top: 0;
@@ -292,10 +294,7 @@ h2 {
 }
 
 .slots li:not(:last-child)::before {
-  content: var(--bars);
-  @supports (content: "x" / "") {
-    content: var(--bars) / "";
-  }
+  content: var(--bars) / "";
   top: var(--line);
   left: 0;
 }
@@ -308,13 +307,11 @@ h2 {
 }
 
 .leaf .branch::before {
-  content: "\\--";
   content: "\\--" / "";
 }
 
 .leaf:hover .branch::before,
 .leaf:focus-visible .branch::before {
-  content: "\\->";
   content: "\\->" / "";
   color: var(--emphasis);
 }
@@ -368,10 +365,7 @@ h2 {
 }
 
 .colon-block::before {
-  content: var(--colons);
-  @supports (content: "x" / "") {
-    content: var(--colons) / "";
-  }
+  content: var(--colons) / "";
   left: 0;
 }
 
@@ -385,7 +379,6 @@ h2 {
 
 .ascii-rule::before,
 .ascii-rule::after {
-  content: "+";
   content: "+" / "";
   flex: none;
 }
@@ -398,10 +391,7 @@ h2 {
 }
 
 .ascii-rule i::before {
-  content: var(--dashes);
-  @supports (content: "x" / "") {
-    content: var(--dashes) / "";
-  }
+  content: var(--dashes) / "";
 }
 
 .ascii-box-body {
@@ -411,18 +401,12 @@ h2 {
 }
 
 .ascii-box-body::before {
-  content: var(--bars);
-  @supports (content: "x" / "") {
-    content: var(--bars) / "";
-  }
+  content: var(--bars) / "";
   left: 0;
 }
 
 .ascii-box-body::after {
-  content: var(--bars);
-  @supports (content: "x" / "") {
-    content: var(--bars) / "";
-  }
+  content: var(--bars) / "";
   right: 0;
 }
 
@@ -466,7 +450,6 @@ h2 {
 }
 
 .cv a::after {
-  content: "\2197";
   content: "\2197" / "";
   display: inline-block;
   margin-left: 0.2em;
@@ -555,7 +538,6 @@ h2 {
 }
 
 .cv-when::before {
-  content: "|";
   content: "|" / "";
   padding: 0 0.6em;
 }
@@ -569,7 +551,6 @@ h2 {
 /* Bullets are a "-" hanging in the indent. The selector matches
    `.slots li::before` (the tree's bars) so that it can replace it. */
 .slots .cv li::before {
-  content: "-";
   content: "-" / "";
   top: 0;
   bottom: auto;
@@ -587,14 +568,9 @@ h2 {
 
 .cv-toggle {
   margin-left: 2ch;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
   font-size: calc(var(--fs) - 0.125rem);
   line-height: var(--cv-leading);
   color: var(--emphasis);
-  cursor: pointer;
 }
 
 .cv-skills dd {
@@ -627,7 +603,6 @@ h2 {
 }
 
 .gallery-caption::before {
-  content: "> ";
   content: "> " / "";
   color: var(--emphasis);
 }
@@ -639,13 +614,7 @@ h2 {
 }
 
 .gallery-nav {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  line-height: var(--line);
   color: var(--emphasis);
-  cursor: pointer;
 }
 
 .gallery-nav:hover {
@@ -714,7 +683,6 @@ h2 {
 }
 
 .home-page footer p::before {
-  content: "+-";
   content: "+-" / "";
   color: var(--tree-ink);
 }
@@ -756,22 +724,8 @@ h2 {
   border-radius: 0;
 }
 
-.document-page :focus-visible {
-  outline: 1px dashed var(--emphasis);
-  outline-offset: 2px;
-}
 
 /* Zero specificity, so component rules (e.g. .gallery-nav colour) win. */
-:where(.document-page) button {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  line-height: var(--line);
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
 
 .doc-ink,
 .document-page .branch,
@@ -781,7 +735,6 @@ h2 {
 }
 
 [aria-expanded="true"] > .caret::before {
-  content: "v";
   content: "v" / "";
 }
 
@@ -858,7 +811,6 @@ h2 {
 /* The bar linking a heading to its first child. */
 .folder-list::before,
 .contents-list::before {
-  content: "|";
   content: "|" / "";
   position: absolute;
   top: 0;
@@ -882,10 +834,7 @@ h2 {
   overflow: hidden;
   white-space: pre;
   line-height: var(--line);
-  content: var(--bars);
-  @supports (content: "x" / "") {
-    content: var(--bars) / "";
-  }
+  content: var(--bars) / "";
   color: var(--tree-ink);
   pointer-events: none;
 }
@@ -904,7 +853,6 @@ h2 {
 
 .folder-item .branch::before,
 .toc-link .branch::before {
-  content: "\\";
   content: "\\" / "";
 }
 
@@ -921,7 +869,6 @@ h2 {
 }
 
 .folder-item[aria-current="true"] .branch::before {
-  content: ">";
   content: ">" / "";
   color: var(--emphasis);
 }
@@ -1060,7 +1007,6 @@ h2 {
 
 /* The title sits under the box, pointing up at the picture. */
 .writings-page .gallery-caption::before {
-  content: "^ ";
   content: "^ " / "";
   color: var(--tree-ink);
 }
@@ -1075,7 +1021,6 @@ h2 {
 }
 
 .gallery-description-title::before {
-  content: "# ";
   content: "# " / "";
   color: var(--tree-ink);
   font-weight: 400;
@@ -1329,14 +1274,6 @@ body {
   display: grid;
   grid-template-columns: 3ch auto auto;
   justify-content: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  line-height: var(--line);
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 .gacha-head .caret {
@@ -1344,13 +1281,11 @@ body {
 }
 
 .gacha-head .branch::before {
-  content: "\\--";
   content: "\\--" / "";
 }
 
 .gacha-head:hover .branch::before,
 .gacha-head:focus-visible .branch::before {
-  content: "\\->";
   content: "\\->" / "";
   color: var(--emphasis);
 }
@@ -1361,7 +1296,6 @@ body {
 }
 
 .gacha-head[aria-expanded="true"] .caret::before {
-  content: "v";
   content: "v" / "";
 }
 
@@ -1438,10 +1372,7 @@ body {
 .gacha-word {
   padding: 0 0.5ch;
   margin-left: -0.5ch;
-  border: 0;
-  background: none;
   color: var(--foreground);
-  cursor: pointer;
   pointer-events: auto;
   transition: color 0.8s, background-color 0.15s, opacity 0.2s;
 }
@@ -1491,13 +1422,7 @@ body {
 }
 
 .gacha-btn {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  line-height: var(--line);
   color: var(--emphasis);
-  cursor: pointer;
 }
 
 .gacha-btn:disabled {
