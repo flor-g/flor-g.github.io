@@ -1,15 +1,60 @@
 // Thoughts gachapon (home page): draws the machine in gachapon-engine.js in
-// the page. Each turn of the crank drops one capsule, which bursts into five
-// words taken from the Markdown entries of the Thoughts
+// the page. Each turn of the crank (a click on the machine) drops one capsule,
+// which bursts into five words taken from the Markdown entries of the Thoughts
 // (never words from an entry's title); the words pile up in the tray. A
-// session (until [empty]) holds at most five capsules. After n capsules,
-// picking at least 2n - 1 words and pressing "match" names the entry that
-// contains the most of the picked words.
+// session (until [clear]) holds at most five capsules. After n capsules,
+// picking 2n - 1 words names the entry that contains the most of the picked
+// words. The machine's label window says what to do next, rolling when the
+// hint is too long to fit.
 import { el, asciiRule, disclosure, markChinese, hasHan, isLocalMarkdownPath } from './shared.js';
 import * as G from './gachapon-engine.js';
 import { casualWritingDocuments } from '../data/papers-data.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// What the label window says.
+const HINTS = {
+  start: 'turn the crank',
+  pick: (need, picked) =>
+    `select ${need} word${need === 1 ? '' : 's'} to pick from my thoughts ... picked: ${picked}/${need}`,
+  spent: 'sorry, no more eggs for you!',
+  empty: 'the machine is empty',
+  full: 'the tray is full: pick words or [clear]',
+};
+
+// A hint longer than the window rolls through it, one cell every ROLL_MS, with
+// ROLL_GAP between the end and the next start. With reduced motion it shows a
+// few words at a time instead, for PAGE_MS each.
+const ROLL_MS = 220;
+const ROLL_GAP = '   ';
+const PAGE_MS = 2200;
+
+// The hint is set at SCREEN_SCALE of the machine's type, between one blank
+// cell at each edge of the window, so SCREEN_CHARS of its letters fit.
+const SCREEN_SCALE = 0.75;
+const SCREEN_TEXT_W = G.SCREEN_W - 2;
+const SCREEN_CHARS = Math.floor(SCREEN_TEXT_W / SCREEN_SCALE);
+const fitScreen = (text) => text.padEnd(SCREEN_CHARS).slice(0, SCREEN_CHARS);
+
+const screenFrames = (text) => {
+  if (text.length <= SCREEN_CHARS) return [fitScreen(text)];
+  if (reduceMotion.matches) {
+    const pages = [];
+    let page = '';
+    text.split(' ').forEach((word) => {
+      if (page && page.length + 1 + word.length > SCREEN_CHARS) {
+        pages.push(page);
+        page = word;
+      } else {
+        page = page ? `${page} ${word}` : word;
+      }
+    });
+    if (page) pages.push(page);
+    return pages.map(fitScreen);
+  }
+  const loop = text + ROLL_GAP;
+  return [...loop].map((_, i) => fitScreen((loop + loop).slice(i, i + SCREEN_CHARS)));
+};
 
 // The Thoughts entries, read once, when the machine first shows.
 let entriesPromise = null;
@@ -41,21 +86,23 @@ const buildDom = () => {
     el('span', { className: 'caret', decorative: true })
   );
 
-  const machine = el('pre', { className: 'gacha-machine', decorative: true, title: 'Turn the crank' });
+  // The machine is the crank's button: a click, Enter or Space turns it.
+  const machine = el('pre', {
+    className: 'gacha-machine',
+    attrs: { role: 'button', tabindex: '0', 'aria-label': 'Turn the crank' },
+  });
   const floor = el('span', { className: 'gacha-floor', decorative: true });
   const tray = el('div', { className: 'gacha-tray', attrs: { role: 'group', 'aria-label': 'Words from the machine' } });
   const capsule = el('span', { className: 'gacha-capsule', text: 'o', decorative: true, hidden: true });
   const probe = el('span', { className: 'gacha-probe', text: '0000000000', decorative: true });
   const stage = el('div', { className: 'gacha-stage' }, machine, floor, tray, capsule, probe);
 
-  const turnButton = button('[turn]');
-  const matchButton = button('[match]');
-  const clearButton = button('[empty]');
-  const count = el('span', { className: 'gacha-count' });
-  const controls = el('div', { className: 'gacha-controls' }, turnButton, matchButton, clearButton, count);
+  const clearButton = button('[clear]');
+  const controls = el('div', { className: 'gacha-controls' }, clearButton);
 
   const result = el('div', { className: 'gacha-result', attrs: { 'aria-live': 'polite' } });
   // Read out by screen readers only: what each capsule held, and what to do next.
+  // (The label window shows the same hints, but the machine reads as a button.)
   const status = el('p', { className: 'sr-only', attrs: { role: 'status' } });
 
   // Buttons and hints sit above the machine, at the right.
@@ -65,7 +112,7 @@ const buildDom = () => {
   const item = el('li', { className: 'gacha' }, head, leafBody);
   disclosure(head, leafBody, { open: true });
 
-  return { item, stage, machine, floor, tray, capsule, probe, turnButton, matchButton, clearButton, count, result, status };
+  return { item, stage, machine, floor, tray, capsule, probe, clearButton, result, status, screen: null };
 };
 
 // Puts the machine at the top of the home page's Thoughts list.
@@ -82,12 +129,59 @@ export const initGachapon = () => {
     tray: null, // a GachaponEngine.Tray, once the stage has a width
     words: [], // { text, width, frac, x, y, node }
     picked: new Set(),
-    eggs: 0, // capsules dropped this session (since the last [empty])
+    eggs: 0, // capsules dropped this session (since the last [clear])
     queued: 0, // turns waiting for the capsule before them to land
     dispensing: false,
     spoke: 0,
     dome: G.shuffleDome(),
     matched: false,
+    note: '', // a hint that stands until the next action: tray full, machine empty
+    flash: '', // a hint shown for a moment: no more eggs
+    flashTimer: 0,
+  };
+
+  // The label window --------------------------------------------------------
+
+  const screen = { text: '', frames: screenFrames(''), frame: 0, timer: 0, visible: false };
+
+  const showFrame = () => {
+    if (ui.screen) ui.screen.textContent = screen.frames[screen.frame];
+  };
+
+  // Rolls only while the machine is on screen, in a visible tab.
+  const runScreen = () => {
+    clearInterval(screen.timer);
+    screen.timer = 0;
+    if (screen.frames.length < 2 || !screen.visible || document.hidden) return;
+    screen.timer = setInterval(
+      () => {
+        screen.frame = (screen.frame + 1) % screen.frames.length;
+        showFrame();
+      },
+      reduceMotion.matches ? PAGE_MS : ROLL_MS
+    );
+  };
+
+  const setHint = (text) => {
+    ui.machine.title = text;
+    if (text === screen.text) return;
+    screen.text = text;
+    screen.frames = screenFrames(text);
+    screen.frame = 0;
+    showFrame();
+    runScreen();
+  };
+
+  // One pass of a hint, then back to the usual one.
+  const flashHint = (text) => {
+    clearTimeout(state.flashTimer);
+    state.flash = text;
+    updateControls();
+    const frames = screenFrames(text).length;
+    state.flashTimer = setTimeout(() => {
+      state.flash = '';
+      updateControls();
+    }, Math.max(2500, frames * (reduceMotion.matches ? PAGE_MS : ROLL_MS)));
   };
 
   const announce = (text) => {
@@ -98,6 +192,7 @@ export const initGachapon = () => {
   // Machine drawing: capsules in the dome, the crank's spoke.
   const drawMachine = () => {
     const fragment = document.createDocumentFragment();
+    let screenNode = null;
     G.machineRows(state.dome, state.spoke).forEach((row, y) => {
       let plain = '';
       const flush = () => {
@@ -108,6 +203,16 @@ export const initGachapon = () => {
         if (cell.kind === 'cap') {
           flush();
           fragment.append(el('span', { className: `gacha-cap gacha-cap-${cell.cap}`, text: cell.char }));
+        } else if (cell.kind === 'screen') {
+          // One box over the whole window, as wide as its cells, holding the
+          // hint in smaller type.
+          if (!screenNode) {
+            flush();
+            screenNode = el('span', { className: 'gacha-screen-text', text: screen.frames[screen.frame] });
+            screenNode.style.fontSize = `${SCREEN_SCALE}em`;
+            const box = fragment.appendChild(el('span', { className: 'gacha-screen' }, screenNode));
+            box.style.width = `${SCREEN_TEXT_W}ch`;
+          }
         } else if (cell.kind === 'spoke') {
           flush();
           fragment.append(el('span', { className: 'gacha-spoke', text: cell.char }));
@@ -119,6 +224,7 @@ export const initGachapon = () => {
       flush();
     });
     ui.machine.replaceChildren(fragment);
+    ui.screen = screenNode;
   };
 
   // Grid and layout ------------------------------------------------------
@@ -152,6 +258,7 @@ export const initGachapon = () => {
     });
     state.words = kept;
     updateControls();
+    if (state.matched) syncMatch();
   };
 
   const measure = () => {
@@ -168,14 +275,22 @@ export const initGachapon = () => {
 
   // Controls and matching ---------------------------------------------------
 
+  const isSpent = () => state.eggs + state.queued >= G.MAX_EGGS;
+
+  const hint = () => {
+    if (state.flash) return state.flash;
+    if (state.note) return state.note;
+    const need = G.minPicks(state.eggs);
+    if (state.eggs && state.picked.size < need) return HINTS.pick(need, state.picked.size);
+    return isSpent() ? HINTS.spent : HINTS.start;
+  };
+
   const updateControls = () => {
-    const spent = state.eggs + state.queued >= G.MAX_EGGS;
-    ui.turnButton.disabled = spent;
+    const spent = isSpent();
     ui.machine.classList.toggle('is-spent', spent);
-    ui.machine.title = spent ? 'Out of capsules: [empty] to start over' : 'Turn the crank';
+    ui.machine.setAttribute('aria-disabled', String(spent));
     ui.clearButton.disabled = state.dispensing || (!state.eggs && !state.words.length);
-    ui.matchButton.disabled = state.dispensing || state.picked.size < G.minPicks(state.eggs);
-    ui.count.textContent = state.eggs ? G.countLine(state.eggs, state.picked.size) : G.NOTES.start;
+    setHint(hint());
   };
 
   const clearMatch = () => {
@@ -186,12 +301,13 @@ export const initGachapon = () => {
   };
 
   const toggleWord = (word) => {
-    clearMatch();
     const on = !state.picked.has(word.text);
     if (on) state.picked.add(word.text);
     else state.picked.delete(word.text);
     word.node.setAttribute('aria-pressed', String(on));
+    state.note = '';
     updateControls();
+    syncMatch();
   };
 
   const makeWordNode = (word) => {
@@ -221,6 +337,12 @@ export const initGachapon = () => {
       el('p', { className: 'gacha-shared', text: `   ${best.hits.join(' · ')}` })
     );
     markChinese(ui.result);
+  };
+
+  // Matches as soon as enough words are picked, and again after each change.
+  const syncMatch = () => {
+    clearMatch();
+    if (state.eggs && !state.dispensing && state.picked.size >= G.minPicks(state.eggs)) match();
   };
 
   // Dispensing ---------------------------------------------------------------
@@ -293,55 +415,77 @@ export const initGachapon = () => {
       const entries = await loadEntries();
       if (!entries.length) {
         state.queued = 0;
-        note = G.NOTES.empty;
+        note = HINTS.empty;
         return;
       }
       const animate = !reduceMotion.matches;
-      note = await G.drainQueue(state, () => dispenseEgg(entries, animate), {
+      const ended = await G.drainQueue(state, () => dispenseEgg(entries, animate), {
         onEgg: updateControls,
         onLanded: (texts) => {
           const need = G.minPicks(state.eggs);
           announce(
             `Capsule ${state.eggs} of ${G.MAX_EGGS}: ${texts.join(', ')}. ` +
-              `Pick at least ${need} word${need === 1 ? '' : 's'} in the tray, then match.`
+              `Pick ${need} word${need === 1 ? '' : 's'} in the tray.`
           );
         },
       });
+      if (ended === G.NOTES.full) note = HINTS.full;
     } finally {
       state.dispensing = false;
+      state.note = note;
       updateControls();
-      if (note) {
-        ui.count.textContent = note;
-        announce(note === G.NOTES.empty ? 'The machine is empty.' : 'The tray is full: pick words or empty it.');
-      }
+      if (note) announce(note === HINTS.empty ? 'The machine is empty.' : 'The tray is full: pick words or clear it.');
+      syncMatch();
     }
   };
 
   const turn = () => {
-    if (state.eggs + state.queued >= G.MAX_EGGS || (!state.tray && !measure())) return;
+    if (isSpent()) {
+      if (hint() !== HINTS.spent) flashHint(HINTS.spent);
+      announce('No more eggs: clear the tray to start over.');
+      return;
+    }
+    if (!state.tray && !measure()) return;
     clearMatch();
+    state.note = '';
     state.queued += 1;
     updateControls();
     if (!state.dispensing) dispense();
   };
 
-  const empty = () => {
+  const clearTray = () => {
     if (state.dispensing) return;
     state.words.forEach((word) => word.node.remove());
     state.words = [];
     state.picked.clear();
     state.eggs = 0;
     state.matched = false;
+    state.note = '';
+    clearTimeout(state.flashTimer);
+    state.flash = '';
     ui.result.replaceChildren();
     state.tray?.clear();
     updateControls();
-    announce('Tray emptied.');
+    announce('Tray cleared.');
   };
 
-  ui.turnButton.addEventListener('click', turn);
   ui.machine.addEventListener('click', turn);
-  ui.matchButton.addEventListener('click', match);
-  ui.clearButton.addEventListener('click', empty);
+  ui.machine.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    if (!event.repeat) turn();
+  });
+  ui.clearButton.addEventListener('click', clearTray);
+
+  new IntersectionObserver(([entry]) => {
+    screen.visible = entry.isIntersecting;
+    runScreen();
+  }).observe(ui.machine);
+  document.addEventListener('visibilitychange', runScreen);
+  reduceMotion.addEventListener('change', () => {
+    screen.text = '';
+    updateControls();
+  });
 
   drawMachine();
   updateControls();
