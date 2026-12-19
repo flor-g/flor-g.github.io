@@ -1353,6 +1353,17 @@ body {
 .gacha-cap-2 { color: var(--foreground); }
 .gacha-cap-3 { color: var(--foreground); opacity: 0.45; }
 
+/* The label window (gachapon.js sets its width and the hint's size): a cell
+   of margin each side, and the hint cut off at the edges as it rolls. */
+.gacha-screen {
+  display: inline-block;
+  box-sizing: content-box;
+  height: var(--line);
+  padding: 0 1ch;
+  overflow: hidden;
+  vertical-align: top;
+}
+
 .gacha-spoke,
 .gacha-capsule {
   color: var(--emphasis);

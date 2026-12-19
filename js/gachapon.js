@@ -29,17 +29,20 @@ const ROLL_MS = 220;
 const ROLL_GAP = '   ';
 const PAGE_MS = 2200;
 
-// The text runs between one blank cell at each edge of the window.
+// The hint is set at SCREEN_SCALE of the machine's type, between one blank
+// cell at each edge of the window, so SCREEN_CHARS of its letters fit.
+const SCREEN_SCALE = 0.75;
 const SCREEN_TEXT_W = G.SCREEN_W - 2;
-const fitScreen = (text) => ` ${text.padEnd(SCREEN_TEXT_W).slice(0, SCREEN_TEXT_W)} `;
+const SCREEN_CHARS = Math.floor(SCREEN_TEXT_W / SCREEN_SCALE);
+const fitScreen = (text) => text.padEnd(SCREEN_CHARS).slice(0, SCREEN_CHARS);
 
 const screenFrames = (text) => {
-  if (text.length <= SCREEN_TEXT_W) return [fitScreen(text)];
+  if (text.length <= SCREEN_CHARS) return [fitScreen(text)];
   if (reduceMotion.matches) {
     const pages = [];
     let page = '';
     text.split(' ').forEach((word) => {
-      if (page && page.length + 1 + word.length > SCREEN_TEXT_W) {
+      if (page && page.length + 1 + word.length > SCREEN_CHARS) {
         pages.push(page);
         page = word;
       } else {
@@ -50,7 +53,7 @@ const screenFrames = (text) => {
     return pages.map(fitScreen);
   }
   const loop = text + ROLL_GAP;
-  return [...loop].map((_, i) => fitScreen((loop + loop).slice(i, i + SCREEN_TEXT_W)));
+  return [...loop].map((_, i) => fitScreen((loop + loop).slice(i, i + SCREEN_CHARS)));
 };
 
 // The Thoughts entries, read once, when the machine first shows.
@@ -190,7 +193,7 @@ export const initGachapon = () => {
   const drawMachine = () => {
     const fragment = document.createDocumentFragment();
     let screenNode = null;
-    G.machineRows(state.dome, state.spoke, screen.frames[screen.frame]).forEach((row, y) => {
+    G.machineRows(state.dome, state.spoke).forEach((row, y) => {
       let plain = '';
       const flush = () => {
         if (plain) fragment.append(plain);
@@ -201,11 +204,15 @@ export const initGachapon = () => {
           flush();
           fragment.append(el('span', { className: `gacha-cap gacha-cap-${cell.cap}`, text: cell.char }));
         } else if (cell.kind === 'screen') {
+          // One box over the whole window, as wide as its cells, holding the
+          // hint in smaller type.
           if (!screenNode) {
             flush();
-            screenNode = fragment.appendChild(el('span', { className: 'gacha-screen' }));
+            screenNode = el('span', { className: 'gacha-screen-text', text: screen.frames[screen.frame] });
+            screenNode.style.fontSize = `${SCREEN_SCALE}em`;
+            const box = fragment.appendChild(el('span', { className: 'gacha-screen' }, screenNode));
+            box.style.width = `${SCREEN_TEXT_W}ch`;
           }
-          screenNode.textContent += cell.char;
         } else if (cell.kind === 'spoke') {
           flush();
           fragment.append(el('span', { className: 'gacha-spoke', text: cell.char }));
