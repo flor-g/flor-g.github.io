@@ -12,7 +12,7 @@ Each section branches off the page with `\\---`, and opens to list what is insid
 
 ## gachapon.exe
 
-At the top of Thoughts is a gachapon machine. Each turn of the crank drops a capsule, which bursts into five words taken from the pieces in Thoughts. After a few turns, you pick words from the pile and press match: the machine names the piece that holds the most of them, and links to it.
+At the top of Thoughts is a gachapon machine. Each turn of the crank drops a capsule, which bursts into five words taken from the pieces in Thoughts. After a few turns, you pick words from the pile: once you have picked enough, the machine names the piece that holds the most of them, and links to it.
 
 ![Two capsules in: three words picked, and the match, with the picked words it contains.](website/gachapon.png)
 

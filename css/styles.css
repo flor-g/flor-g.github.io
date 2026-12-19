@@ -1439,10 +1439,6 @@ body {
   cursor: default;
 }
 
-.gacha-count {
-  color: var(--muted-text);
-}
-
 .gacha-match {
   color: var(--emphasis);
 }

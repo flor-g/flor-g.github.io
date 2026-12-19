@@ -11,7 +11,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // The machine. "~" marks dome cells that hold capsules, "K" the crank's
-// spoke, "E" the cell a capsule leaves from. Every row has the same width.
+// spoke, "E" the cell a capsule leaves from, "S" the cells of the label
+// window. Every row has the same width.
 const ART = [
   '     .-\'\'\'\'\'\'\'\'\'-.     ',
   '   .\'~~~~~~~~~~~~~\'.   ',
@@ -22,7 +23,7 @@ const ART = [
   '   \'.~~~~~~~~~~~~~.\'   ',
   '   _|\'-----------\'|_   ',
   '  |  .-----------.  |  ',
-  '  |  | thoughts  |  |  ',
+  '  |  |SSSSSSSSSSS|  |  ',
   '  |  \'-----------\'  |  ',
   '  |       .---.     |  ',
   '  |      (  K  )    |  ',
@@ -32,6 +33,10 @@ const ART = [
 ];
 const ART_W = ART[0].length;
 const ART_H = ART.length;
+// The label window: as wide as its run of "S" cells, and what it shows when
+// the caller gives it nothing else.
+const SCREEN_W = 11;
+const SCREEN_LABEL = ' thoughts  ';
 const CAPSULES = 'oO@0';
 const SPOKES = ['|', '/', '-', '\\'];
 const SHARDS = "*.'`,";
@@ -206,10 +211,12 @@ const shuffleDome = () => {
 };
 
 // The machine as rows of cells, { char, kind }: kind is "cap" (with `cap`,
-// the capsule's index in CAPSULES), "spoke", or "" for the frame.
-const machineRows = (dome, spoke) =>
+// the capsule's index in CAPSULES), "spoke", "screen" (the label window,
+// showing `screen`, SCREEN_W cells), or "" for the frame.
+const machineRows = (dome, spoke, screen = SCREEN_LABEL) =>
   ART.map((row, y) =>
     [...row].map((c, x) => {
+      if (c === 'S') return { char: screen[x - row.indexOf('S')] ?? ' ', kind: 'screen' };
       if (c === '~') {
         const cap = dome.get(`${x},${y}`);
         return cap ? { char: cap, kind: 'cap', cap: CAPSULES.indexOf(cap) } : { char: ' ', kind: '' };
@@ -449,6 +456,7 @@ export {
   WORDS_PER_EGG,
   MAX_EGGS,
   minPicks,
+  SCREEN_W,
   FRAME_MS,
   NOTES,
   countLine,
